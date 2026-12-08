@@ -4,6 +4,7 @@
 
 ### Added
 
+- Added a smoke test for the packaged CLI (#31).
 - Added the `unknown-time` lint rule for unrecognized scene times.
 
 ## 0.2.0 - 2026-12-08

@@ -5,7 +5,7 @@
   "type": "module",
   "main": "src/index.js",
   "bin": { "fountain-he": "bin/cli.js" },
-  "scripts": { "test": "node --test" },
+  "scripts": { "test": "node --test", "smoke": "node scripts/smoke.mjs" },
   "engines": { "node": ">=20" },
   "keywords": ["fountain", "screenplay", "hebrew", "rtl"],
   "author": "Ori Burstein",
