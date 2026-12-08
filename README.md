@@ -35,7 +35,7 @@ Contact: noa@example.com
 .פנים. חדר - לילה
 ```
 
-`parse()` returns title-page metadata as a `titlePage` token with a `fields` object.
+`parse()` returns title-page metadata as a `titlePage` token with a `fields` object. Use `fountain-he html --draft <file>` to print "טיוטה" and the draft date (if present) at the top of every page.
 
 ## Use it
 
@@ -44,6 +44,7 @@ npx github:bursteinori-bot/fountain-he lint examples/scene.fountain     # proble
 npx github:bursteinori-bot/fountain-he lint --json examples/scene.fountain  # problems as JSON for editors and scripts
 npx github:bursteinori-bot/fountain-he lint --disable long-dash,scene-time examples/scene.fountain  # skip selected lint rules
 npx github:bursteinori-bot/fountain-he html examples/scene.fountain > scene.html   # open and print to PDF
+npx github:bursteinori-bot/fountain-he html --draft examples/scene.fountain > draft.html  # repeating draft header on printed pages
 npx github:bursteinori-bot/fountain-he html --scene-numbers examples/scene.fountain > scene.html
 npx github:bursteinori-bot/fountain-he stats examples/scene.fountain              # scenes and dialogue blocks per character
 npx github:bursteinori-bot/fountain-he stats --json examples/scene.fountain       # stats as JSON

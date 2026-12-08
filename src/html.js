@@ -38,6 +38,13 @@ const CSS = `
   @media print { body { max-width: none; margin: 0; } }
 `;
 
+const DRAFT_CSS = `
+  @page { margin-top: 3.5cm; }
+  @media print {
+    .draft-header { display: block; position: fixed; top: -2.5cm; inset-inline: 0; text-align: right; font-size: 9pt; }
+  }
+`;
+
 /** Render the metadata token as a separate screenplay title page. */
 function renderTitlePage(fields) {
   const title = fields.title ? `<p class="title-page-title">${inline(fields.title)}</p>` : '';
@@ -78,12 +85,13 @@ function dialogueBlockEnd(tokens, start) {
 
 /**
  * Render Fountain source as a standalone right-to-left HTML page. Print it to get a PDF.
- * Options: `title` for the page title, `sceneNumbers: true` to number scene headings on both sides
- * (a forced number like `#12A#` always wins, and is printed even without the option).
+ * Options: `title` for the page title, `sceneNumbers: true` to number scene headings on both sides,
+ * `draft: true` to print a repeating draft header. A forced number like `#12A#` always wins.
  */
-export function toHtml(source, { title, sceneNumbers = false } = {}) {
+export function toHtml(source, { title, sceneNumbers = false, draft = false } = {}) {
   const tokens = parse(source);
   const titlePageTitle = tokens.find((token) => token.type === 'titlePage')?.fields.title;
+  const draftDate = tokens.find((token) => token.type === 'titlePage')?.fields.draftDate;
   const documentTitle = title === undefined
     ? titlePageTitle?.replace(/\s+/g, ' ').trim() || 'תסריט'
     : title;
@@ -119,5 +127,9 @@ export function toHtml(source, { title, sceneNumbers = false } = {}) {
   }
 
   const body = out.join('\n');
-  return `<!doctype html>\n<html lang="he" dir="rtl">\n<head>\n<meta charset="utf-8">\n<title>${esc(documentTitle)}</title>\n<style>${CSS}</style>\n</head>\n<body>\n${body}\n</body>\n</html>\n`;
+  const draftHeader = draft
+    ? `<div class="draft-header">טיוטה${draftDate ? ` - ${inline(draftDate)}` : ''}</div>\n`
+    : '';
+  const styles = draft ? `${CSS}${DRAFT_CSS}` : CSS;
+  return `<!doctype html>\n<html lang="he" dir="rtl">\n<head>\n<meta charset="utf-8">\n<title>${esc(documentTitle)}</title>\n<style>${styles}</style>\n</head>\n<body>\n${draftHeader}${body}\n</body>\n</html>\n`;
 }

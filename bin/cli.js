@@ -5,13 +5,14 @@ import { lint, ruleNames, stats, toHtml } from '../src/index.js';
 
 const args = process.argv.slice(2);
 const sceneNumbers = args.includes('--scene-numbers');
+const draft = args.includes('--draft');
 const jsonOutput = args.includes('--json');
 const disableIndex = args.indexOf('--disable');
 const disable = disableIndex === -1
   ? []
   : (args[disableIndex + 1] ?? '').split(',').map((name) => name.trim()).filter(Boolean);
 const [cmd, file] = args.filter((arg, index) => !arg.startsWith('--') && (disableIndex === -1 || index !== disableIndex + 1));
-const usage = 'Usage:\n  fountain-he lint [--json] [--disable <rule,...>] <file.fountain>\n  fountain-he html [--scene-numbers] <file.fountain>\n  fountain-he stats [--json] <file.fountain>\n\n  --json                            print lint problems or stats as JSON\n  --disable <rule,...>              skip named lint rules\n  --scene-numbers                   number scene headings on both sides';
+const usage = 'Usage:\n  fountain-he lint [--json] [--disable <rule,...>] <file.fountain>\n  fountain-he html [--draft] [--scene-numbers] <file.fountain>\n  fountain-he stats [--json] <file.fountain>\n\n  --json                            print lint problems or stats as JSON\n  --disable <rule,...>              skip named lint rules\n  --draft                           print a repeating draft header\n  --scene-numbers                   number scene headings on both sides';
 
 if (!['lint', 'html', 'stats'].includes(cmd) || !file) {
   console.log(usage);
@@ -26,7 +27,7 @@ if (cmd === 'lint' && unknownRules.length) {
 
 const source = await readFile(file, 'utf8');
 if (cmd === 'html') {
-  process.stdout.write(toHtml(source, { title: basename(file).replace(/\.fountain(\.md)?$/, ''), sceneNumbers }));
+  process.stdout.write(toHtml(source, { title: basename(file).replace(/\.fountain(\.md)?$/, ''), sceneNumbers, draft }));
 } else if (cmd === 'stats') {
   const summary = stats(source);
   if (jsonOutput) {
