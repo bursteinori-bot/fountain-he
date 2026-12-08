@@ -90,5 +90,22 @@ test('usage lists the lint output and disable options', () => {
 
   assert.match(result.stdout, /--json/);
   assert.match(result.stdout, /--disable/);
+  assert.match(result.stdout, /--draft/);
   assert.match(result.stdout, /stats/);
+});
+
+test('html --draft includes the draft header and title-page date', () => {
+  const directory = mkdtempSync(join(tmpdir(), 'fountain-he-'));
+  const file = join(directory, 'scene.fountain');
+  writeFileSync(file, 'Title: A Script\nDraft date: 2026-12-08\n\n!Action');
+
+  try {
+    const result = spawnSync(process.execPath, [cli, 'html', '--draft', file], { encoding: 'utf8' });
+
+    assert.equal(result.status, 0);
+    assert.match(result.stdout, /<div class="draft-header">טיוטה - 2026-12-08<\/div>/);
+    assert.match(result.stdout, /\.draft-header \{ display: block; position: fixed;/);
+  } finally {
+    rmSync(directory, { recursive: true, force: true });
+  }
 });

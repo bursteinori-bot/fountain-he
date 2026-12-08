@@ -19,3 +19,21 @@ test('uses the default document title when there is no title page title', () => 
 
   assert.match(html, /<title>תסריט<\/title>/);
 });
+
+test('renders a repeating draft header with the title-page draft date when enabled', () => {
+  const html = toHtml('Title: My Script\nDraft date: 2026-12-08 <final>\n\n!Action', { draft: true });
+
+  assert.match(html, /<div class="draft-header">טיוטה - 2026-12-08 &lt;final&gt;<\/div>/);
+  assert.match(html, /@page \{ margin-top: 3\.5cm; \}/);
+  assert.match(html, /\.draft-header \{ display: block; position: fixed;/);
+});
+
+test('renders a draft header without a date and leaves non-draft output unchanged', () => {
+  const source = '!Action';
+  const html = toHtml(source, { draft: true });
+  const plainHtml = toHtml(source);
+
+  assert.match(html, /<div class="draft-header">טיוטה<\/div>/);
+  assert.doesNotMatch(plainHtml, /draft-header|טיוטה/);
+  assert.doesNotMatch(plainHtml, /margin: 3\.5cm/);
+});
