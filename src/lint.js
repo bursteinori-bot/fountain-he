@@ -10,6 +10,10 @@ const RULES = {
     .filter((t) => t.type === 'scene' && !/^(פנים\/חוץ|פנים|חוץ|INT|EXT|EST|I\/E)/i.test(t.text))
     .map((t) => ({ line: t.line, message: 'כותרת סצנה צריכה להתחיל ב"פנים." או ב"חוץ.".' })),
 
+  'empty-scene': (tokens) => tokens
+    .filter((t, i) => t.type === 'scene' && tokens.slice(i + 1).find((x) => !['section', 'synopsis'].includes(x.type))?.type === 'scene')
+    .map((t) => ({ line: t.line, message: `בסצנה "${t.text}" אין תוכן לפני כותרת הסצנה הבאה. הוסף פעולה או מחק את הכותרת.` })),
+
   'empty-dialogue': (tokens) => tokens
     .filter((t, i) => t.type === 'character' && !tokens[i + 1]?.inDialogue)
     .map((t) => ({ line: t.line, message: `לדמות "${t.text}" אין דיאלוג אחריה.` })),
