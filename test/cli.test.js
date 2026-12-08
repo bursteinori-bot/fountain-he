@@ -26,3 +26,43 @@ test('lint --json prints problems as JSON and preserves the exit code', () => {
     rmSync(directory, { recursive: true, force: true });
   }
 });
+
+test('lint --disable skips the named rules', () => {
+  const directory = mkdtempSync(join(tmpdir(), 'fountain-he-'));
+  const file = join(directory, 'scene.fountain');
+  writeFileSync(file, '!פעולה — עכשיו');
+
+  try {
+    const result = spawnSync(process.execPath, [cli, 'lint', '--disable', 'long-dash,scene-time', file], { encoding: 'utf8' });
+
+    assert.equal(result.status, 0);
+    assert.match(result.stdout, /No problems\./);
+  } finally {
+    rmSync(directory, { recursive: true, force: true });
+  }
+});
+
+test('lint --disable rejects unknown rule names with the available rules', () => {
+  const directory = mkdtempSync(join(tmpdir(), 'fountain-he-'));
+  const file = join(directory, 'scene.fountain');
+  writeFileSync(file, '!פעולה');
+
+  try {
+    const result = spawnSync(process.execPath, [cli, 'lint', '--disable', 'unknown-rule', file], { encoding: 'utf8' });
+
+    assert.equal(result.status, 2);
+    assert.match(result.stderr, /unknown-rule/);
+    assert.match(result.stderr, /scene-time/);
+    assert.match(result.stderr, /long-dash/);
+    assert.match(result.stderr, /[א-ת]/);
+  } finally {
+    rmSync(directory, { recursive: true, force: true });
+  }
+});
+
+test('usage lists the lint output and disable options', () => {
+  const result = spawnSync(process.execPath, [cli], { encoding: 'utf8' });
+
+  assert.match(result.stdout, /--json/);
+  assert.match(result.stdout, /--disable/);
+});
