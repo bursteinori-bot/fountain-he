@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { parse, lint, toHtml } from '../src/index.js';
+import { parse, lint, stats, toHtml } from '../src/index.js';
 
 const example = readFileSync(new URL('../examples/scene.fountain', import.meta.url), 'utf8');
 
@@ -11,6 +11,34 @@ test('parses forced Hebrew elements', () => {
     'scene', 'action', 'character', 'parenthetical', 'dialogue', 'character', 'dialogue',
     'transition', 'scene', 'action', 'centered',
   ]);
+});
+
+test('stats counts scenes and dialogue blocks, including dual dialogue', () => {
+  const source = [
+    '.פנים. מטבח - לילה',
+    '',
+    '@נועה',
+    'אתה ער?',
+    '',
+    '@דני ^',
+    'עכשיו כן.',
+    '',
+    '.חוץ. רחוב - יום',
+    '',
+    '@נועה',
+    'בוא נלך.',
+    '',
+    '@דני',
+    'רגע.',
+  ].join('\n');
+
+  assert.deepEqual(stats(source), {
+    sceneCount: 2,
+    characters: [
+      { name: 'נועה', dialogueBlocks: 2 },
+      { name: 'דני', dialogueBlocks: 2 },
+    ],
+  });
 });
 
 test('detects Hebrew scene headings without the dot', () => {

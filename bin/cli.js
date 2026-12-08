@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 import { readFile } from 'node:fs/promises';
 import { basename } from 'node:path';
-import { lint, ruleNames, toHtml } from '../src/index.js';
+import { lint, ruleNames, stats, toHtml } from '../src/index.js';
 
 const args = process.argv.slice(2);
 const sceneNumbers = args.includes('--scene-numbers');
@@ -11,9 +11,9 @@ const disable = disableIndex === -1
   ? []
   : (args[disableIndex + 1] ?? '').split(',').map((name) => name.trim()).filter(Boolean);
 const [cmd, file] = args.filter((arg, index) => !arg.startsWith('--') && (disableIndex === -1 || index !== disableIndex + 1));
-const usage = 'Usage:\n  fountain-he lint [--json] [--disable <rule,...>] <file.fountain>\n  fountain-he html [--scene-numbers] <file.fountain>\n\n  --json                            print lint problems as JSON\n  --disable <rule,...>              skip named lint rules\n  --scene-numbers                   number scene headings on both sides';
+const usage = 'Usage:\n  fountain-he lint [--json] [--disable <rule,...>] <file.fountain>\n  fountain-he html [--scene-numbers] <file.fountain>\n  fountain-he stats [--json] <file.fountain>\n\n  --json                            print lint problems or stats as JSON\n  --disable <rule,...>              skip named lint rules\n  --scene-numbers                   number scene headings on both sides';
 
-if (!['lint', 'html'].includes(cmd) || !file) {
+if (!['lint', 'html', 'stats'].includes(cmd) || !file) {
   console.log(usage);
   process.exit(cmd ? 1 : 0);
 }
@@ -27,6 +27,17 @@ if (cmd === 'lint' && unknownRules.length) {
 const source = await readFile(file, 'utf8');
 if (cmd === 'html') {
   process.stdout.write(toHtml(source, { title: basename(file).replace(/\.fountain(\.md)?$/, ''), sceneNumbers }));
+} else if (cmd === 'stats') {
+  const summary = stats(source);
+  if (jsonOutput) {
+    console.log(JSON.stringify(summary));
+  } else {
+    console.log(`מספר סצנות: ${summary.sceneCount}`);
+    console.log('בלוקי דיאלוג לפי דמות:');
+    for (const character of summary.characters) {
+      console.log(`${character.name}: ${character.dialogueBlocks}`);
+    }
+  }
 } else {
   const problems = lint(source, { disable });
   if (jsonOutput) {
