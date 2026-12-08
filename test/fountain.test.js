@@ -136,3 +136,36 @@ test('forced lines with colons are not read as a title page', () => {
   assert.equal(tokens[0].type, 'action');
   assert.equal(tokens.filter((t) => t.type === 'titlePage').length, 0);
 });
+
+test('forced scene numbers are read and removed from the heading', () => {
+  const [scene] = parse('.פנים. מטבח - לילה #12A#');
+  assert.equal(scene.text, 'פנים. מטבח - לילה');
+  assert.equal(scene.number, '12A');
+});
+
+test('scene numbers are printed on both sides only when asked, forced numbers always', () => {
+  const src = '.פנים. מטבח - לילה\n\n.חוץ. רחוב - יום #7#\n\n.פנים. חדר - לילה';
+  const plain = toHtml(src);
+  assert.equal((plain.match(/class="scene-number start"/g) || []).length, 1); // only the forced one
+  assert.match(plain, />7<\/span>/);
+  const numbered = toHtml(src, { sceneNumbers: true });
+  assert.equal((numbered.match(/class="scene-number start"/g) || []).length, 3);
+  assert.match(numbered, /start">1<\/span>/);
+  assert.match(numbered, /start">3<\/span>/);
+});
+
+test('dual dialogue renders two blocks side by side', () => {
+  const src = '@נועה\nאתה ער?\n\n@דני ^\nעכשיו כן.\n\n!הם צוחקים.';
+  const tokens = parse(src);
+  const danny = tokens.find((t) => t.text === 'דני');
+  assert.equal(danny.dual, true);
+  const html = toHtml(src);
+  assert.match(html, /<div class="dual"><div><p class="character">נועה<\/p>\n<p class="dialogue">אתה ער\?<\/p><\/div><div><p class="character">דני<\/p>/);
+  assert.match(html, /<\/div><\/div>\n<p class="action">הם צוחקים\.<\/p>/);
+});
+
+test('lint flags a dual dialogue caret with no first speaker', () => {
+  const rules = lint('!פעולה\n\n@דני ^\nשלום').map((p) => p.rule);
+  assert.ok(rules.includes('dual-alone'));
+  assert.deepEqual(lint('@נועה\nהיי\n\n@דני ^\nשלום'), []);
+});

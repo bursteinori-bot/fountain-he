@@ -18,6 +18,14 @@ const RULES = {
     .filter((t) => t.type === 'parenthetical' && !t.inDialogue)
     .map((t) => ({ line: t.line, message: 'הוראת משחק בסוגריים צריכה לבוא בתוך דיאלוג, אחרי שם דמות.' })),
 
+  'dual-alone': (tokens) => tokens
+    .filter((t, i) => {
+      if (t.type !== 'character' || !t.dual) return false;
+      const prev = tokens.slice(0, i).reverse().find((x) => !x.inDialogue);
+      return prev?.type !== 'character' || prev.dual;
+    })
+    .map((t) => ({ line: t.line, message: `"^" אחרי "${t.text}" מסמן דיאלוג כפול, אבל לפניו אין דיאלוג של דמות אחרת.` })),
+
   'unclosed-boneyard': (_tokens, source) => {
     const open = source.lastIndexOf('/*');
     if (open === -1 || source.indexOf('*/', open) !== -1) return [];
