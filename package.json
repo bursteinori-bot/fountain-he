@@ -1,0 +1,13 @@
+{
+  "name": "fountain-he",
+  "version": "0.1.0",
+  "description": "Fountain screenplay tools for Hebrew: parse, lint, and export to right-to-left HTML ready to print as PDF",
+  "type": "module",
+  "main": "src/index.js",
+  "bin": { "fountain-he": "bin/cli.js" },
+  "scripts": { "test": "node --test" },
+  "engines": { "node": ">=20" },
+  "keywords": ["fountain", "screenplay", "hebrew", "rtl"],
+  "author": "Ori Burstein",
+  "license": "MIT"
+}
