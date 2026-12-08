@@ -23,12 +23,34 @@ const CSS = `
   .lyric { font-style: italic; padding-inline-start: 2.5cm; }
   .section, .synopsis { display: none; }
   .page-break { break-after: page; }
+  .title-page { height: 24.7cm; box-sizing: border-box; position: relative; text-align: center; break-after: page; page-break-after: always; }
+  .title-page-content { position: absolute; inset-inline: 0; top: 40%; transform: translateY(-50%); white-space: pre-line; }
+  .title-page-title { font-size: 1.5em; font-weight: bold; margin: 0 0 1em; }
+  .title-page-credit, .title-page-author { margin: 0 0 .5em; }
+  .title-page-footer { position: absolute; inset-inline: 0; bottom: 0; display: flex; justify-content: space-between; text-align: start; white-space: pre-line; }
+  @media print { body { max-width: none; margin: 0; } }
 `;
+
+/** Render the metadata token as a separate screenplay title page. */
+function renderTitlePage(fields) {
+  const title = fields.title ? `<p class="title-page-title">${inline(fields.title)}</p>` : '';
+  const credit = fields.credit ? `<p class="title-page-credit">${inline(fields.credit)}</p>` : '';
+  const author = fields.author ? `<p class="title-page-author">${inline(fields.author)}</p>` : '';
+  const extra = (fields.extra ?? []).map(({ key, value }) =>
+    `<p class="title-page-extra"><span>${inline(key)}:</span> ${inline(value)}</p>`).join('');
+  const contact = fields.contact ? `<div>${inline(fields.contact)}</div>` : '';
+  const draftDate = fields.draftDate ? `<div>${inline(fields.draftDate)}</div>` : '';
+  const footer = contact || draftDate
+    ? `<div class="title-page-footer">${contact}${draftDate}</div>`
+    : '';
+  return `<section class="title-page"><div class="title-page-content">${title}${credit}${author}${extra}</div>${footer}</section>`;
+}
 
 /** Render Fountain source as a standalone right-to-left HTML page. Print it to get a PDF. */
 export function toHtml(source, { title = 'תסריט' } = {}) {
   const body = parse(source).map((t) => {
     switch (t.type) {
+      case 'titlePage': return renderTitlePage(t.fields);
       case 'pageBreak': return '<div class="page-break"></div>';
       case 'section': return `<p class="section">${esc(t.text)}</p>`;
       case 'synopsis': return `<p class="synopsis">${esc(t.text)}</p>`;

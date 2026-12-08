@@ -6,6 +6,62 @@
 // English headings (INT. / EXT.) and Hebrew ones (פנים. / חוץ.) are also detected without the dot.
 
 const HEADING = /^(פנים\/חוץ|פנים|חוץ|INT\.?\/EXT|INT|EXT|EST|I\/E)[. ]/i;
+const TITLE_FIELDS = {
+  title: 'title',
+  credit: 'credit',
+  author: 'author',
+  authors: 'author',
+  'draft date': 'draftDate',
+  contact: 'contact',
+};
+
+/** Read a Fountain title page at the beginning of the document. */
+function parseTitlePage(lines) {
+  // A key never starts with a Fountain forcing character, so forced lines with a colon are not mistaken for a title page.
+  const fieldPattern = /^([^:\s.!@>~=#(\[][^:]*):\s*(.*)$/;
+  const firstField = lines[0]?.match(fieldPattern);
+  if (!firstField) return null;
+
+  const end = lines.findIndex((line) => !line.trim());
+  const titleLines = lines.slice(0, end === -1 ? lines.length : end);
+  const firstKey = firstField[1].trim().toLowerCase();
+  const firstIsKnown = Object.hasOwn(TITLE_FIELDS, firstKey);
+  const fieldCount = titleLines.filter((line) => fieldPattern.test(line)).length;
+  if (!firstIsKnown && fieldCount < 2) return null;
+
+  const fields = {};
+  let currentValue;
+  for (const raw of titleLines) {
+    const field = raw.match(fieldPattern);
+    if (field) {
+      const key = field[1].trim();
+      const knownField = TITLE_FIELDS[key.toLowerCase()];
+      if (knownField) {
+        fields[knownField] = field[2];
+        currentValue = { type: 'known', key: knownField };
+      } else {
+        fields.extra ??= [];
+        const extra = { key, value: field[2] };
+        fields.extra.push(extra);
+        currentValue = { type: 'extra', value: extra };
+      }
+    } else if (/^\s+/.test(raw) && currentValue) {
+      const continuation = raw.trim();
+      if (currentValue.type === 'known') {
+        const previous = fields[currentValue.key];
+        fields[currentValue.key] = previous ? `${previous}\n${continuation}` : continuation;
+      } else {
+        const previous = currentValue.value.value;
+        currentValue.value.value = previous ? `${previous}\n${continuation}` : continuation;
+      }
+    }
+  }
+
+  return {
+    token: { type: 'titlePage', fields, line: 1 },
+    end: end === -1 ? lines.length : end + 1,
+  };
+}
 
 /** Parse Fountain text into tokens: { type, text, line }. Line numbers are 1-based. */
 export function parse(source) {
@@ -15,8 +71,11 @@ export function parse(source) {
   const lines = text.split('\n');
   const tokens = [];
   let inDialogue = false;
+  const titlePage = parseTitlePage(lines);
+  if (titlePage) tokens.push(titlePage.token);
 
   lines.forEach((raw, i) => {
+    if (titlePage && i < titlePage.end) return;
     const line = raw.trim();
     const n = i + 1;
     if (!line) { inDialogue = false; return; }
