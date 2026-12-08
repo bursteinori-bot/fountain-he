@@ -177,6 +177,25 @@ test('forced scene numbers are read and removed from the heading', () => {
   assert.equal(scene.number, '12A');
 });
 
+test('lint reports duplicate forced scene numbers only', () => {
+  const problems = lint([
+    '.פנים. מטבח - לילה #12A#',
+    '',
+    '!היא נכנסת.',
+    '',
+    '.חוץ. רחוב - יום #12A#',
+  ].join('\n')).filter((problem) => problem.rule === 'duplicate-scene-number');
+
+  assert.equal(problems.length, 1);
+  assert.equal(problems[0].line, 5);
+  assert.match(problems[0].message, /שורה 1/);
+  assert.deepEqual(
+    lint('.פנים. מטבח - לילה #12A#\n\n.חוץ. רחוב - יום #12B#\n\n.פנים. חדר - לילה')
+      .filter((problem) => problem.rule === 'duplicate-scene-number'),
+    [],
+  );
+});
+
 test('scene numbers are printed on both sides only when asked, forced numbers always', () => {
   const src = '.פנים. מטבח - לילה\n\n.חוץ. רחוב - יום #7#\n\n.פנים. חדר - לילה';
   const plain = toHtml(src);

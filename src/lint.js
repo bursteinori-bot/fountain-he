@@ -1,5 +1,24 @@
 import { parse } from './parse.js';
 
+/** Find repeated forced scene numbers and report each repeat. */
+function duplicateSceneNumber(tokens) {
+  const firstLines = new Map();
+  const problems = [];
+  for (const token of tokens) {
+    if (token.type !== 'scene' || !token.number) continue;
+    const firstLine = firstLines.get(token.number);
+    if (firstLine) {
+      problems.push({
+        line: token.line,
+        message: `מספר הסצנה "${token.number}" כבר מופיע בשורה ${firstLine}. שנה אחד מהמספרים.`,
+      });
+    } else {
+      firstLines.set(token.number, token.line);
+    }
+  }
+  return problems;
+}
+
 // Each rule gets the token list and the raw source, and returns problems: { line, rule, message } (message in Hebrew).
 const RULES = {
   'scene-time': (tokens) => tokens
@@ -9,6 +28,8 @@ const RULES = {
   'scene-place': (tokens) => tokens
     .filter((t) => t.type === 'scene' && !/^(פנים\/חוץ|פנים|חוץ|INT|EXT|EST|I\/E)/i.test(t.text))
     .map((t) => ({ line: t.line, message: 'כותרת סצנה צריכה להתחיל ב"פנים." או ב"חוץ.".' })),
+
+  'duplicate-scene-number': duplicateSceneNumber,
 
   'empty-scene': (tokens) => tokens
     .filter((t, i) => t.type === 'scene' && tokens.slice(i + 1).find((x) => !['section', 'synopsis', 'pageBreak'].includes(x.type))?.type === 'scene')
