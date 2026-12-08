@@ -10,7 +10,11 @@ const inline = (s) => esc(s)
   .replace(/_(.+?)_/g, '<u>$1</u>');
 
 const CSS = `
-  @page { size: A4; margin: 2.5cm 2.5cm 2.5cm 3.8cm; }
+  @page {
+    size: A4;
+    margin: 2.5cm 2.5cm 2.5cm 3.8cm;
+    @top-left { content: counter(page) "."; }
+  }
   body { direction: rtl; font: 12pt/1.15 "Courier New", "Arial Hebrew", "David", monospace; max-width: 16cm; margin: 2rem auto; color: #111; }
   p { margin: 0 0 1em; white-space: pre-wrap; }
   .scene { font-weight: bold; margin-top: 2em; position: relative; }
@@ -36,6 +40,10 @@ const CSS = `
   .title-page-credit, .title-page-author { margin: 0 0 .5em; }
   .title-page-footer { position: absolute; inset-inline: 0; bottom: 0; display: flex; justify-content: space-between; text-align: start; white-space: pre-line; }
   @media print { body { max-width: none; margin: 0; } }
+`;
+
+const TITLE_PAGE_CSS = `
+  @page:first { @top-left { content: none; } }
 `;
 
 const DRAFT_CSS = `
@@ -90,8 +98,9 @@ function dialogueBlockEnd(tokens, start) {
  */
 export function toHtml(source, { title, sceneNumbers = false, draft = false } = {}) {
   const tokens = parse(source);
-  const titlePageTitle = tokens.find((token) => token.type === 'titlePage')?.fields.title;
-  const draftDate = tokens.find((token) => token.type === 'titlePage')?.fields.draftDate;
+  const titlePage = tokens.find((token) => token.type === 'titlePage');
+  const titlePageTitle = titlePage?.fields.title;
+  const draftDate = titlePage?.fields.draftDate;
   const documentTitle = title === undefined
     ? titlePageTitle?.replace(/\s+/g, ' ').trim() || 'תסריט'
     : title;
@@ -130,6 +139,6 @@ export function toHtml(source, { title, sceneNumbers = false, draft = false } = 
   const draftHeader = draft
     ? `<div class="draft-header">טיוטה${draftDate ? ` - ${inline(draftDate)}` : ''}</div>\n`
     : '';
-  const styles = draft ? `${CSS}${DRAFT_CSS}` : CSS;
+  const styles = `${CSS}${titlePage ? TITLE_PAGE_CSS : ''}${draft ? DRAFT_CSS : ''}`;
   return `<!doctype html>\n<html lang="he" dir="rtl">\n<head>\n<meta charset="utf-8">\n<title>${esc(documentTitle)}</title>\n<style>${styles}</style>\n</head>\n<body>\n${draftHeader}${body}\n</body>\n</html>\n`;
 }

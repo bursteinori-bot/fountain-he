@@ -4,6 +4,7 @@
 
 ### Added
 
+- Added print page numbers to HTML exports, excluding the title page (#33).
 - Added a smoke test for the packaged CLI (#31).
 - Added the `unknown-time` lint rule for unrecognized scene times.
 
