@@ -18,6 +18,10 @@ const RULES = {
     .filter((t, i) => t.type === 'character' && !tokens[i + 1]?.inDialogue)
     .map((t) => ({ line: t.line, message: `לדמות "${t.text}" אין דיאלוג אחריה.` })),
 
+  'character-colon': (tokens) => tokens
+    .filter((t) => t.type === 'character' && t.text.endsWith(':'))
+    .map((t) => ({ line: t.line, message: 'שם הדמות מסתיים בנקודתיים. הסר אותן.' })),
+
   'parenthetical-alone': (tokens) => tokens
     .filter((t) => t.type === 'parenthetical' && !t.inDialogue)
     .map((t) => ({ line: t.line, message: 'הוראת משחק בסוגריים צריכה לבוא בתוך דיאלוג, אחרי שם דמות.' })),
