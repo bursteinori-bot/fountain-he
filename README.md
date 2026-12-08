@@ -41,6 +41,7 @@ Contact: noa@example.com
 
 ```bash
 npx github:bursteinori-bot/fountain-he lint examples/scene.fountain     # problems, in Hebrew, with line numbers
+npx github:bursteinori-bot/fountain-he lint --json examples/scene.fountain  # problems as JSON for editors and scripts
 npx github:bursteinori-bot/fountain-he html examples/scene.fountain > scene.html   # open and print to PDF
 npx github:bursteinori-bot/fountain-he html --scene-numbers examples/scene.fountain > scene.html
 ```
