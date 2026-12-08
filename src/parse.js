@@ -67,7 +67,7 @@ function parseTitlePage(lines) {
 export function parse(source) {
   const text = source.replace(/\r\n?/g, '\n')
     .replace(/\/\*[\s\S]*?\*\//g, (m) => '\n'.repeat(m.split('\n').length - 1)) // boneyard, keep line numbers
-    .replace(/\[\[[\s\S]*?\]\]/g, '');
+    .replace(/\[\[[\s\S]*?\]\]/g, (m) => '\n'.repeat(m.split('\n').length - 1));
   const lines = text.split('\n');
   const tokens = [];
   let inDialogue = false;
