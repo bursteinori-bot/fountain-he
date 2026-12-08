@@ -11,7 +11,7 @@ const RULES = {
     .map((t) => ({ line: t.line, message: 'כותרת סצנה צריכה להתחיל ב"פנים." או ב"חוץ.".' })),
 
   'empty-scene': (tokens) => tokens
-    .filter((t, i) => t.type === 'scene' && tokens.slice(i + 1).find((x) => !['section', 'synopsis'].includes(x.type))?.type === 'scene')
+    .filter((t, i) => t.type === 'scene' && tokens.slice(i + 1).find((x) => !['section', 'synopsis', 'pageBreak'].includes(x.type))?.type === 'scene')
     .map((t) => ({ line: t.line, message: `בסצנה "${t.text}" אין תוכן לפני כותרת הסצנה הבאה. הוסף פעולה או מחק את הכותרת.` })),
 
   'empty-dialogue': (tokens) => tokens
