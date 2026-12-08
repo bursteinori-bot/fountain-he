@@ -19,6 +19,22 @@ Hebrew has no capital letters, so the usual Fountain rules ("a line in CAPS is a
 Headings that start with `פנים.`, `חוץ.`, `INT.` or `EXT.` are detected even without the dot.
 `/* boneyard */` and `[[notes]]` are not printed.
 
+## Title page
+
+A title page at the beginning of a document supports `Title:`, `Credit:`, `Author:` (or `Authors:`), `Draft date:`, and `Contact:` fields. Indented lines continue the preceding field, and the first blank line ends the title page. Other `Key: value` fields are preserved and rendered below the author; a title page may begin with an unknown field if another key follows it. The HTML export renders it as a centered first page, with contact and draft date at the bottom, followed by a page break.
+
+```fountain
+Title: A Quiet Room
+Credit: Written by
+Author: Noa Example
+Draft date: 2026-12-08
+Contact: noa@example.com
+
+.פנים. חדר - לילה
+```
+
+`parse()` returns title-page metadata as a `titlePage` token with a `fields` object.
+
 ## Use it
 
 ```bash
