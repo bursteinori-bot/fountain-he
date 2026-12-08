@@ -173,5 +173,6 @@ test('lint flags a dual dialogue caret with no first speaker', () => {
 test('lint flags a scene heading followed directly by another scene heading', () => {
   const problems = lint('.פנים. מטבח - לילה\n\n.חוץ. רחוב - לילה\n\n!הוא רץ.').filter((p) => p.rule === 'empty-scene');
   assert.deepEqual(problems.map((p) => p.line), [1]);
+  assert.deepEqual(lint('.פנים. מטבח - לילה\n\n===\n\n.חוץ. רחוב - לילה\n\n!הוא רץ.').filter((p) => p.rule === 'empty-scene').length, 1);
   assert.deepEqual(lint('.פנים. מטבח - לילה\n\n!היא שותה.\n\n.חוץ. רחוב - לילה\n\n!הוא רץ.'), []);
 });

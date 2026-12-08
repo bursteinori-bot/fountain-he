@@ -53,7 +53,7 @@ import { parse, lint, toHtml } from './src/index.js';
 
 - `scene-time` - a scene heading without " - " and a time of day
 - `scene-place` - a scene heading that doesn't start with פנים / חוץ
-- `empty-scene` - a scene heading followed directly by another scene heading
+- `empty-scene` - a scene heading followed directly by another scene heading (sections, synopses and page breaks do not count as content)
 - `empty-dialogue` - a character cue with no dialogue after it
 - `parenthetical-alone` - a parenthetical outside a dialogue block
 - `dual-alone` - a dual-dialogue `^` with no other speaker right before it
