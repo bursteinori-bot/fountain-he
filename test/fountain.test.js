@@ -103,6 +103,12 @@ test('lint finds the common mistakes', () => {
   assert.ok(rules.includes('unclosed-boneyard'));
 });
 
+test('lint flags a colon at the end of a character cue', () => {
+  const problems = lint('@נועה:\nשלום').filter((problem) => problem.rule === 'character-colon');
+  assert.deepEqual(problems.map(({ line }) => line), [1]);
+  assert.deepEqual(lint('@נועה\nשלום').filter((problem) => problem.rule === 'character-colon'), []);
+});
+
 test('html export is right-to-left and escapes text', () => {
   const html = toHtml('!<script>');
   assert.match(html, /dir="rtl"/);
