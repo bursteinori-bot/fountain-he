@@ -13,7 +13,14 @@ const CSS = `
   @page { size: A4; margin: 2.5cm 2.5cm 2.5cm 3.8cm; }
   body { direction: rtl; font: 12pt/1.15 "Courier New", "Arial Hebrew", "David", monospace; max-width: 16cm; margin: 2rem auto; color: #111; }
   p { margin: 0 0 1em; white-space: pre-wrap; }
-  .scene { font-weight: bold; margin-top: 2em; }
+  .scene { font-weight: bold; margin-top: 2em; position: relative; }
+  .scene-number { position: absolute; font-weight: bold; }
+  .scene-number.start { inset-inline-start: -1.6cm; }
+  .scene-number.end { inset-inline-end: -1.6cm; }
+  .dual { display: grid; grid-template-columns: 1fr 1fr; gap: 0.6cm; margin: 1em 0; }
+  .dual .character { margin-top: 0; padding-inline-start: 2.2cm; }
+  .dual .parenthetical { padding-inline-start: 1.4cm; padding-inline-end: 0.8cm; }
+  .dual .dialogue { padding-inline-start: 0.4cm; padding-inline-end: 0.4cm; }
   .character { margin: 1em 0 0; padding-inline-start: 6cm; }
   .parenthetical { margin: 0; padding-inline-start: 4.5cm; padding-inline-end: 5cm; }
   .dialogue { margin: 0 0 1em; padding-inline-start: 2.5cm; padding-inline-end: 3.5cm; }
@@ -46,16 +53,67 @@ function renderTitlePage(fields) {
   return `<section class="title-page"><div class="title-page-content">${title}${credit}${author}${extra}</div>${footer}</section>`;
 }
 
-/** Render Fountain source as a standalone right-to-left HTML page. Print it to get a PDF. */
-export function toHtml(source, { title = 'תסריט' } = {}) {
-  const body = parse(source).map((t) => {
-    switch (t.type) {
-      case 'titlePage': return renderTitlePage(t.fields);
-      case 'pageBreak': return '<div class="page-break"></div>';
-      case 'section': return `<p class="section">${esc(t.text)}</p>`;
-      case 'synopsis': return `<p class="synopsis">${esc(t.text)}</p>`;
-      default: return `<p class="${t.type}">${inline(t.text)}</p>`;
+/** Render one token as HTML. `sceneLabel` is the number to print beside a scene heading, if any. */
+function renderToken(t, sceneLabel) {
+  switch (t.type) {
+    case 'titlePage': return renderTitlePage(t.fields);
+    case 'pageBreak': return '<div class="page-break"></div>';
+    case 'section': return `<p class="section">${esc(t.text)}</p>`;
+    case 'synopsis': return `<p class="synopsis">${esc(t.text)}</p>`;
+    case 'scene': {
+      if (!sceneLabel) return `<p class="scene">${inline(t.text)}</p>`;
+      const num = esc(String(sceneLabel));
+      return `<p class="scene"><span class="scene-number start">${num}</span>${inline(t.text)}<span class="scene-number end">${num}</span></p>`;
     }
-  }).join('\n');
+    default: return `<p class="${t.type}">${inline(t.text)}</p>`;
+  }
+}
+
+/** Group tokens so that a character, its dialogue and parentheticals form one block. */
+function dialogueBlockEnd(tokens, start) {
+  let end = start + 1;
+  while (end < tokens.length && tokens[end].inDialogue) end++;
+  return end;
+}
+
+/**
+ * Render Fountain source as a standalone right-to-left HTML page. Print it to get a PDF.
+ * Options: `title` for the page title, `sceneNumbers: true` to number scene headings on both sides
+ * (a forced number like `#12A#` always wins, and is printed even without the option).
+ */
+export function toHtml(source, { title = 'תסריט', sceneNumbers = false } = {}) {
+  const tokens = parse(source);
+  const out = [];
+  let count = 0;
+
+  for (let i = 0; i < tokens.length; i++) {
+    const t = tokens[i];
+
+    if (t.type === 'scene') {
+      count++;
+      out.push(renderToken(t, t.number ?? (sceneNumbers ? count : null)));
+      continue;
+    }
+
+    if (t.type === 'character') {
+      const end = dialogueBlockEnd(tokens, i);
+      const block = tokens.slice(i, end).map((x) => renderToken(x)).join('\n');
+      const next = tokens[end];
+      if (next?.type === 'character' && next.dual) {
+        const end2 = dialogueBlockEnd(tokens, end);
+        const second = tokens.slice(end, end2).map((x) => renderToken(x)).join('\n');
+        out.push(`<div class="dual"><div>${block}</div><div>${second}</div></div>`);
+        i = end2 - 1;
+      } else {
+        out.push(block);
+        i = end - 1;
+      }
+      continue;
+    }
+
+    out.push(renderToken(t));
+  }
+
+  const body = out.join('\n');
   return `<!doctype html>\n<html lang="he" dir="rtl">\n<head>\n<meta charset="utf-8">\n<title>${esc(title)}</title>\n<style>${CSS}</style>\n</head>\n<body>\n${body}\n</body>\n</html>\n`;
 }

@@ -3,8 +3,10 @@ import { readFile } from 'node:fs/promises';
 import { basename } from 'node:path';
 import { lint, toHtml } from '../src/index.js';
 
-const [cmd, file] = process.argv.slice(2);
-const usage = 'Usage:\n  fountain-he lint <file.fountain>   report problems (in Hebrew)\n  fountain-he html <file.fountain>   print right-to-left HTML to stdout';
+const args = process.argv.slice(2);
+const sceneNumbers = args.includes('--scene-numbers');
+const [cmd, file] = args.filter((a) => !a.startsWith('--'));
+const usage = 'Usage:\n  fountain-he lint <file.fountain>   report problems (in Hebrew)\n  fountain-he html <file.fountain>   print right-to-left HTML to stdout\n    --scene-numbers                  number the scene headings on both sides';
 
 if (!['lint', 'html'].includes(cmd) || !file) {
   console.log(usage);
@@ -13,7 +15,7 @@ if (!['lint', 'html'].includes(cmd) || !file) {
 
 const source = await readFile(file, 'utf8');
 if (cmd === 'html') {
-  process.stdout.write(toHtml(source, { title: basename(file).replace(/\.fountain(\.md)?$/, '') }));
+  process.stdout.write(toHtml(source, { title: basename(file).replace(/\.fountain(\.md)?$/, ''), sceneNumbers }));
 } else {
   const problems = lint(source);
   for (const p of problems) console.log(`${file}:${p.line}  ${p.message}  [${p.rule}]`);

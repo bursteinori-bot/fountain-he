@@ -15,6 +15,8 @@ Hebrew has no capital letters, so the usual Fountain rules ("a line in CAPS is a
 | `>` | Transition | `>חיתוך ל:` |
 | `> <` | Centered | `> סוף <` |
 | `~` `=` `#` `===` | Lyric, synopsis, section, page break | |
+| `^` after a character | Dual dialogue (second speaker) | `@דני ^` |
+| `#…#` at the end of a heading | Forced scene number | `.פנים. מטבח - לילה #12A#` |
 
 Headings that start with `פנים.`, `חוץ.`, `INT.` or `EXT.` are detected even without the dot.
 `/* boneyard */` and `[[notes]]` are not printed.
@@ -40,6 +42,7 @@ Contact: noa@example.com
 ```bash
 npx github:bursteinori-bot/fountain-he lint examples/scene.fountain     # problems, in Hebrew, with line numbers
 npx github:bursteinori-bot/fountain-he html examples/scene.fountain > scene.html   # open and print to PDF
+npx github:bursteinori-bot/fountain-he html --scene-numbers examples/scene.fountain > scene.html
 ```
 
 ```js
@@ -52,6 +55,7 @@ import { parse, lint, toHtml } from './src/index.js';
 - `scene-place` - a scene heading that doesn't start with פנים / חוץ
 - `empty-dialogue` - a character cue with no dialogue after it
 - `parenthetical-alone` - a parenthetical outside a dialogue block
+- `dual-alone` - a dual-dialogue `^` with no other speaker right before it
 - `unclosed-boneyard` - `/*` without `*/`
 - `long-dash` - a long dash where a plain "-" is preferred
 

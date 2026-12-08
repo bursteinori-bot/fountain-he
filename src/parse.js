@@ -95,10 +95,21 @@ export function parse(source) {
     if (line.startsWith('!')) return tokens.push({ type: 'action', text: line.slice(1).trim(), line: n });
     if (line.startsWith('@')) {
       inDialogue = true;
-      return tokens.push({ type: 'character', text: line.slice(1).trim(), line: n });
+      // A caret at the end marks the second speaker of a dual dialogue: "@דני ^".
+      const name = line.slice(1).trim();
+      const dual = name.endsWith('^');
+      return tokens.push({ type: 'character', text: dual ? name.slice(0, -1).trim() : name, line: n, ...(dual && { dual: true }) });
     }
     if ((line.startsWith('.') && !line.startsWith('..')) || HEADING.test(line)) {
-      return tokens.push({ type: 'scene', text: line.replace(/^\./, '').trim(), line: n });
+      // A forced scene number sits between hashes at the end: ".פנים. מטבח - לילה #12A#".
+      const heading = line.replace(/^\./, '').trim();
+      const forced = heading.match(/\s*#([\w.-]+)#$/);
+      return tokens.push({
+        type: 'scene',
+        text: forced ? heading.slice(0, forced.index).trim() : heading,
+        line: n,
+        ...(forced && { number: forced[1] }),
+      });
     }
     if (/^\(.*\)$/.test(line)) return tokens.push({ type: 'parenthetical', text: line, line: n });
     tokens.push({ type: 'action', text: line, line: n });
