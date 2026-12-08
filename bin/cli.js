@@ -1,24 +1,34 @@
 #!/usr/bin/env node
 import { readFile } from 'node:fs/promises';
 import { basename } from 'node:path';
-import { lint, toHtml } from '../src/index.js';
+import { lint, ruleNames, toHtml } from '../src/index.js';
 
 const args = process.argv.slice(2);
 const sceneNumbers = args.includes('--scene-numbers');
 const jsonOutput = args.includes('--json');
-const [cmd, file] = args.filter((a) => !a.startsWith('--'));
-const usage = 'Usage:\n  fountain-he lint <file.fountain>   report problems (in Hebrew)\n  fountain-he html <file.fountain>   print right-to-left HTML to stdout\n    --scene-numbers                  number the scene headings on both sides';
+const disableIndex = args.indexOf('--disable');
+const disable = disableIndex === -1
+  ? []
+  : (args[disableIndex + 1] ?? '').split(',').map((name) => name.trim()).filter(Boolean);
+const [cmd, file] = args.filter((arg, index) => !arg.startsWith('--') && (disableIndex === -1 || index !== disableIndex + 1));
+const usage = 'Usage:\n  fountain-he lint [--json] [--disable <rule,...>] <file.fountain>\n  fountain-he html [--scene-numbers] <file.fountain>\n\n  --json                            print lint problems as JSON\n  --disable <rule,...>              skip named lint rules\n  --scene-numbers                   number scene headings on both sides';
 
 if (!['lint', 'html'].includes(cmd) || !file) {
   console.log(usage);
   process.exit(cmd ? 1 : 0);
 }
 
+const unknownRules = disable.filter((name) => !ruleNames.includes(name));
+if (cmd === 'lint' && unknownRules.length) {
+  console.error(`כלל לא מוכר: ${unknownRules.join(', ')}. כללים זמינים: ${ruleNames.join(', ')}.`);
+  process.exit(2);
+}
+
 const source = await readFile(file, 'utf8');
 if (cmd === 'html') {
   process.stdout.write(toHtml(source, { title: basename(file).replace(/\.fountain(\.md)?$/, ''), sceneNumbers }));
 } else {
-  const problems = lint(source);
+  const problems = lint(source, { disable });
   if (jsonOutput) {
     console.log(JSON.stringify(problems));
   } else {
