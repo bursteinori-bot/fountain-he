@@ -64,6 +64,39 @@ test('lint reports problems on the correct line after a multi-line note', () => 
   assert.equal(problem.line, 3);
 });
 
+test('lint rejects unknown scene times and checks the last separator', () => {
+  const problems = lint([
+    '.פנים. מטבח - לילא',
+    '',
+    '.פנים. חדר - ערב #12A#',
+    '',
+    '.פנים. סלון - מטבח - לילה',
+    '',
+    '.פנים. סלון - מטבח - לילא',
+  ].join('\n')).filter(({ rule }) => rule === 'unknown-time');
+
+  assert.deepEqual(problems.map(({ line }) => line), [1, 7]);
+});
+
+test('lint accepts known scene times and custom times', () => {
+  const times = [
+    'יום', 'לילה', 'ערב', 'בוקר', 'צהריים', 'שחר', 'דמדומים', 'המשך',
+    'רצוף', 'מאוחר יותר', 'רגעים אחר כך', 'DAY', 'NIGHT', 'CONTINUOUS', 'LATER',
+    'day', 'night', 'continuous', 'later',
+  ];
+  const knownTimes = times.map((time) => `.פנים. חדר - ${time}`).join('\n');
+
+  assert.deepEqual(lint(knownTimes).filter(({ rule }) => rule === 'unknown-time'), []);
+  assert.deepEqual(
+    lint('.חוץ. חוף - זריחה', { times: ['זריחה'] }).filter(({ rule }) => rule === 'unknown-time'),
+    [],
+  );
+  assert.deepEqual(
+    lint('.חוץ. חוף - זריחה').filter(({ rule }) => rule === 'unknown-time').map(({ line }) => line),
+    [1],
+  );
+});
+
 test('parses title-page fields and indented continuations without shifting screenplay lines', () => {
   const tokens = parse([
     'Title: The House',

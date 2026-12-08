@@ -61,6 +61,7 @@ import { parse, lint, stats, toHtml } from './src/index.js';
 ### Lint rules
 
 - `scene-time` - a scene heading without " - " and a time of day
+- `unknown-time` - a scene heading with an unrecognized time after its last " - "
 - `scene-place` - a scene heading that doesn't start with פנים / חוץ
 - `duplicate-scene-number` - a forced scene number used more than once
 - `empty-scene` - a scene heading followed directly by another scene heading (sections, synopses and page breaks do not count as content)

@@ -19,11 +19,33 @@ function duplicateSceneNumber(tokens) {
   return problems;
 }
 
+const HEBREW_TIMES = new Set([
+  'יום', 'לילה', 'ערב', 'בוקר', 'צהריים', 'שחר', 'דמדומים', 'המשך',
+  'רצוף', 'מאוחר יותר', 'רגעים אחר כך',
+]);
+const ENGLISH_TIMES = new Set(['DAY', 'NIGHT', 'CONTINUOUS', 'LATER']);
+
+/** Report scene headings whose final time is not recognized. */
+function unknownTime(tokens, _source, times = []) {
+  const allowedTimes = new Set([...HEBREW_TIMES, ...times]);
+  return tokens
+    .filter((token) => token.type === 'scene')
+    .filter((token) => {
+      const separator = token.text.lastIndexOf(' - ');
+      if (separator === -1) return false;
+      const time = token.text.slice(separator + 3).trim();
+      return !allowedTimes.has(time) && !ENGLISH_TIMES.has(time.toUpperCase());
+    })
+    .map((token) => ({ line: token.line, message: 'זמן הסצנה אינו מוכר. השתמש בזמן מוכר או הוסף אותו לרשימת הזמנים.' }));
+}
+
 // Each rule gets the token list and the raw source, and returns problems: { line, rule, message } (message in Hebrew).
 const RULES = {
   'scene-time': (tokens) => tokens
     .filter((t) => t.type === 'scene' && !/\s-\s\S/.test(t.text))
     .map((t) => ({ line: t.line, message: 'בכותרת הסצנה חסר זמן אחרי " - " (למשל "פנים. מטבח - לילה").' })),
+
+  'unknown-time': unknownTime,
 
   'scene-place': (tokens) => tokens
     .filter((t) => t.type === 'scene' && !/^(פנים\/חוץ|פנים|חוץ|INT|EXT|EST|I\/E)/i.test(t.text))
@@ -67,11 +89,11 @@ const RULES = {
 };
 
 /** Lint Fountain source. `disable` is a list of rule names to skip. */
-export function lint(source, { disable = [] } = {}) {
+export function lint(source, { disable = [], times = [] } = {}) {
   const tokens = parse(source);
   return Object.entries(RULES)
     .filter(([name]) => !disable.includes(name))
-    .flatMap(([rule, check]) => check(tokens, source).map((p) => ({ ...p, rule })))
+    .flatMap(([rule, check]) => check(tokens, source, times).map((p) => ({ ...p, rule })))
     .sort((a, b) => a.line - b.line);
 }
 

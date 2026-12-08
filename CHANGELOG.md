@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+### Added
+
+- Added the `unknown-time` lint rule for unrecognized scene times.
+
 ## 0.2.0 - 2026-12-08
 
 ### Added
