@@ -81,8 +81,12 @@ function dialogueBlockEnd(tokens, start) {
  * Options: `title` for the page title, `sceneNumbers: true` to number scene headings on both sides
  * (a forced number like `#12A#` always wins, and is printed even without the option).
  */
-export function toHtml(source, { title = 'תסריט', sceneNumbers = false } = {}) {
+export function toHtml(source, { title, sceneNumbers = false } = {}) {
   const tokens = parse(source);
+  const titlePageTitle = tokens.find((token) => token.type === 'titlePage')?.fields.title;
+  const documentTitle = title === undefined
+    ? titlePageTitle?.replace(/\s+/g, ' ').trim() || 'תסריט'
+    : title;
   const out = [];
   let count = 0;
 
@@ -115,5 +119,5 @@ export function toHtml(source, { title = 'תסריט', sceneNumbers = false } = 
   }
 
   const body = out.join('\n');
-  return `<!doctype html>\n<html lang="he" dir="rtl">\n<head>\n<meta charset="utf-8">\n<title>${esc(title)}</title>\n<style>${CSS}</style>\n</head>\n<body>\n${body}\n</body>\n</html>\n`;
+  return `<!doctype html>\n<html lang="he" dir="rtl">\n<head>\n<meta charset="utf-8">\n<title>${esc(documentTitle)}</title>\n<style>${CSS}</style>\n</head>\n<body>\n${body}\n</body>\n</html>\n`;
 }

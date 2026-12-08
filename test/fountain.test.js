@@ -121,7 +121,7 @@ test('html export renders a title page before the screenplay', () => {
   ].join('\n'));
 
   const page = html.indexOf('<section class="title-page">');
-  const title = html.indexOf('&lt;House&gt;');
+  const title = html.indexOf('&lt;House&gt;', page);
   const credit = html.indexOf('Written by');
   const author = html.indexOf('Ada Lovelace');
   const footer = html.indexOf('ada@example.com');
