@@ -27,6 +27,31 @@ test('lint --json prints problems as JSON and preserves the exit code', () => {
   }
 });
 
+test('stats prints a Hebrew summary and --json prints the stats object', () => {
+  const directory = mkdtempSync(join(tmpdir(), 'fountain-he-'));
+  const file = join(directory, 'scene.fountain');
+  writeFileSync(file, '.פנים. מטבח - לילה\n\n@נועה\nהיי\n\n.חוץ. רחוב - יום\n\n@דני ^\nשלום\n\n@נועה\nמה נשמע?');
+
+  try {
+    const plain = spawnSync(process.execPath, [cli, 'stats', file], { encoding: 'utf8' });
+    const json = spawnSync(process.execPath, [cli, 'stats', '--json', file], { encoding: 'utf8' });
+
+    assert.equal(plain.status, 0);
+    assert.match(plain.stdout, /מספר סצנות: 2/);
+    assert.match(plain.stdout, /נועה: 2/);
+    assert.match(plain.stdout, /דני: 1/);
+    assert.deepEqual(JSON.parse(json.stdout), {
+      sceneCount: 2,
+      characters: [
+        { name: 'נועה', dialogueBlocks: 2 },
+        { name: 'דני', dialogueBlocks: 1 },
+      ],
+    });
+  } finally {
+    rmSync(directory, { recursive: true, force: true });
+  }
+});
+
 test('lint --disable skips the named rules', () => {
   const directory = mkdtempSync(join(tmpdir(), 'fountain-he-'));
   const file = join(directory, 'scene.fountain');
@@ -65,4 +90,5 @@ test('usage lists the lint output and disable options', () => {
 
   assert.match(result.stdout, /--json/);
   assert.match(result.stdout, /--disable/);
+  assert.match(result.stdout, /stats/);
 });

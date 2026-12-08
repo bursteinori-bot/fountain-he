@@ -45,13 +45,17 @@ npx github:bursteinori-bot/fountain-he lint --json examples/scene.fountain  # pr
 npx github:bursteinori-bot/fountain-he lint --disable long-dash,scene-time examples/scene.fountain  # skip selected lint rules
 npx github:bursteinori-bot/fountain-he html examples/scene.fountain > scene.html   # open and print to PDF
 npx github:bursteinori-bot/fountain-he html --scene-numbers examples/scene.fountain > scene.html
+npx github:bursteinori-bot/fountain-he stats examples/scene.fountain              # scenes and dialogue blocks per character
+npx github:bursteinori-bot/fountain-he stats --json examples/scene.fountain       # stats as JSON
 ```
 
 The lint CLI accepts `--disable <rule,...>` to skip named rules. Unknown rule names print the available rules and exit with status 2.
 
 ```js
-import { parse, lint, toHtml } from './src/index.js';
+import { parse, lint, stats, toHtml } from './src/index.js';
 ```
+
+`stats(source)` returns the scene count and each character's dialogue-block count, sorted most-first. A dual-dialogue block counts for both speakers.
 
 ### Lint rules
 
