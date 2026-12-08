@@ -53,6 +53,17 @@ test('boneyard and notes are not printed, line numbers stay right', () => {
   assert.equal(tokens[0].text, 'פעולה');
 });
 
+test('multi-line notes preserve line numbers in parsed tokens', () => {
+  const [action] = parse('[[note\nline2]]\n!פעולה');
+  assert.equal(action.line, 3);
+});
+
+test('lint reports problems on the correct line after a multi-line note', () => {
+  const problem = lint('[[note\nline2]]\n.פנים. מטבח')
+    .find(({ rule }) => rule === 'scene-time');
+  assert.equal(problem.line, 3);
+});
+
 test('parses title-page fields and indented continuations without shifting screenplay lines', () => {
   const tokens = parse([
     'Title: The House',
