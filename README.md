@@ -19,6 +19,7 @@ Hebrew has no capital letters, so the usual Fountain rules ("a line in CAPS is a
 | `#…#` at the end of a heading | Forced scene number | `.פנים. מטבח - לילה #12A#` |
 
 Headings that start with `פנים.`, `חוץ.`, `INT.` or `EXT.` are detected even without the dot.
+Hebrew transitions ending in ` ל:` are detected when they have at most four words and blank lines on both sides.
 `/* boneyard */` and `[[notes]]` are not printed.
 
 ## Title page

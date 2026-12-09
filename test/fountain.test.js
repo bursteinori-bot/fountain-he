@@ -46,6 +46,18 @@ test('detects Hebrew scene headings without the dot', () => {
   assert.equal(parse('INT. KITCHEN - NIGHT')[0].type, 'scene');
 });
 
+test('parses Hebrew transitions only when separated by blank lines', () => {
+  for (const text of ['חתך ל:', 'קאט ל:', 'מעבר ל:', 'דיזולב ל:']) {
+    const tokens = parse(`!לפני\n\n${text}\n\n!אחרי`);
+    assert.equal(tokens[1].type, 'transition');
+    assert.equal(tokens[1].text, text);
+  }
+
+  assert.equal(parse('!לפני\n\nזה משפט ארוך מאוד שמסתיים ל:\n\n!אחרי')[1].type, 'action');
+  assert.equal(parse('!לפני\n\nמעבר ל:\n!אחרי')[1].type, 'action');
+  assert.equal(parse('@נועה\nשלום ל:')[1].type, 'dialogue');
+});
+
 test('boneyard and notes are not printed, line numbers stay right', () => {
   const tokens = parse('/* old\nline */\n!פעולה [[הערה]]');
   assert.equal(tokens.length, 1);

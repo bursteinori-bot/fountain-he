@@ -112,6 +112,14 @@ export function parse(source) {
       });
     }
     if (/^\(.*\)$/.test(line)) return tokens.push({ type: 'parenthetical', text: line, line: n });
+    if (
+      line.endsWith(' ל:')
+      && line.split(/\s+/).length <= 4
+      && i > 0
+      && i < lines.length - 1
+      && !lines[i - 1].trim()
+      && !lines[i + 1].trim()
+    ) return tokens.push({ type: 'transition', text: line, line: n });
     tokens.push({ type: 'action', text: line, line: n });
   });
 
