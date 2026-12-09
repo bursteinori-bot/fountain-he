@@ -53,7 +53,7 @@ test('stats prints a Hebrew summary and --json prints the stats object', () => {
     assert.match(plain.stdout, /נועה: 2 בלוקי דיאלוג, 2 סצנות/);
     assert.match(plain.stdout, /דני: 1 בלוק דיאלוג, 1 סצנה/);
     assert.match(plain.stdout, /עמודים \(הערכה\): \d+\.\d/);
-    assert.match(plain.stdout, /זמן מסך משוער: \d+ דקות/);
+    assert.match(plain.stdout, /זמן מסך משוער: 1 דקה/);
     const summary = JSON.parse(json.stdout);
     assert.equal(summary.sceneCount, 2);
     assert.deepEqual(summary.characters, [
@@ -62,6 +62,21 @@ test('stats prints a Hebrew summary and --json prints the stats object', () => {
     ]);
     assert.equal(typeof summary.pages, 'number');
     assert.equal(typeof summary.minutes, 'number');
+  } finally {
+    rmSync(directory, { recursive: true, force: true });
+  }
+});
+
+test('stats uses the plural minute label above one minute', () => {
+  const directory = mkdtempSync(join(tmpdir(), 'fountain-he-'));
+  const file = join(directory, 'scene.fountain');
+  writeFileSync(file, Array.from({ length: 110 }, () => '!פעולה').join('\n'));
+
+  try {
+    const result = spawnSync(process.execPath, [cli, 'stats', file], { encoding: 'utf8' });
+
+    assert.equal(result.status, 0);
+    assert.match(result.stdout, /זמן מסך משוער: 2 דקות/);
   } finally {
     rmSync(directory, { recursive: true, force: true });
   }
