@@ -11,6 +11,9 @@ Hebrew has no capital letters, so elements are marked with Fountain's forcing ch
 - `examples/`: sample scenes. They must always lint clean.
 
 ## Rules
+- Add CLI tests for every option exposed by the library.
+- Give every uppercase-based Fountain rule a Hebrew equivalent.
+- Mask boneyards and notes in source-based lint rules.
 - Plain JavaScript (ES modules), Node 20+, **no runtime dependencies**. Ask before adding any package.
 - Tests use the built-in `node:test` and `node:assert/strict`. Every change comes with a test. Run `npm test` before committing.
 - Work on a branch and open a pull request. Ori merges.
