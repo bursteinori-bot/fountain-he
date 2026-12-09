@@ -94,10 +94,11 @@ function dialogueBlockEnd(tokens, start) {
 /**
  * Render Fountain source as a standalone right-to-left HTML page. Print it to get a PDF.
  * Options: `title` to override the page title, `fallbackTitle` if no title-page title exists,
- * `sceneNumbers: true` to number scene headings on both sides, and `draft: true` for a repeating draft header.
+ * `sceneNumbers: true` to number scene headings on both sides, `draft: true` for a repeating draft header,
+ * and `contd: true` to mark a repeated speaker after intervening action.
  * A forced number like `#12A#` always wins.
  */
-export function toHtml(source, { title, fallbackTitle, sceneNumbers = false, draft = false } = {}) {
+export function toHtml(source, { title, fallbackTitle, sceneNumbers = false, draft = false, contd = false } = {}) {
   const tokens = parse(source);
   const titlePage = tokens.find((token) => token.type === 'titlePage');
   const titlePageTitle = titlePage?.fields.title;
@@ -107,32 +108,55 @@ export function toHtml(source, { title, fallbackTitle, sceneNumbers = false, dra
     : title;
   const out = [];
   let count = 0;
+  let previousSpeaker = null;
+  let onlyActionsSinceDialogue = false;
 
   for (let i = 0; i < tokens.length; i++) {
     const t = tokens[i];
 
     if (t.type === 'scene') {
       count++;
+      previousSpeaker = null;
+      onlyActionsSinceDialogue = false;
       out.push(renderToken(t, t.number ?? (sceneNumbers ? count : null)));
       continue;
     }
 
     if (t.type === 'character') {
       const end = dialogueBlockEnd(tokens, i);
-      const block = tokens.slice(i, end).map((x) => renderToken(x)).join('\n');
       const next = tokens[end];
       if (next?.type === 'character' && next.dual) {
+        const block = tokens.slice(i, end).map((x) => renderToken(x)).join('\n');
         const end2 = dialogueBlockEnd(tokens, end);
         const second = tokens.slice(end, end2).map((x) => renderToken(x)).join('\n');
         out.push(`<div class="dual"><div>${block}</div><div>${second}</div></div>`);
         i = end2 - 1;
+        previousSpeaker = null;
+        onlyActionsSinceDialogue = false;
       } else {
+        const continued = contd
+          && previousSpeaker === t.text
+          && onlyActionsSinceDialogue
+          && !t.text.includes('(המשך)');
+        const block = tokens.slice(i, end).map((x, index) => renderToken(
+          continued && index === 0 ? { ...x, text: `${x.text} (המשך)` } : x,
+        )).join('\n');
         out.push(block);
         i = end - 1;
+        previousSpeaker = t.text;
+        onlyActionsSinceDialogue = false;
       }
       continue;
     }
 
+    if (previousSpeaker !== null) {
+      if (t.type === 'action') {
+        onlyActionsSinceDialogue = true;
+      } else {
+        previousSpeaker = null;
+        onlyActionsSinceDialogue = false;
+      }
+    }
     out.push(renderToken(t));
   }
 

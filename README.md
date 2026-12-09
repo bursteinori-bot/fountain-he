@@ -48,9 +48,12 @@ npx github:bursteinori-bot/fountain-he lint --disable long-dash,scene-time examp
 npx github:bursteinori-bot/fountain-he html examples/scene.fountain > scene.html   # open and print to PDF
 npx github:bursteinori-bot/fountain-he html --draft examples/scene.fountain > draft.html  # repeating draft header on printed pages
 npx github:bursteinori-bot/fountain-he html --scene-numbers examples/scene.fountain > scene.html
+npx github:bursteinori-bot/fountain-he html --contd examples/scene.fountain > scene.html  # mark continued dialogue after action
 npx github:bursteinori-bot/fountain-he stats examples/scene.fountain              # scenes and dialogue blocks per character
 npx github:bursteinori-bot/fountain-he stats --json examples/scene.fountain       # stats as JSON
 ```
+
+The HTML export option `--contd` appends `(המשך)` to a repeated character cue when only action separates their dialogue in the same scene. It is off by default, and does not affect dual dialogue.
 
 For scripts and pipes, `lint`, `html` and `stats` also read from stdin when the file is omitted or `-`:
 

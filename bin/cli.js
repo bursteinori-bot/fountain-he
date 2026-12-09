@@ -6,6 +6,7 @@ import { fixLongDashes, lint, ruleNames, stats, toHtml } from '../src/index.js';
 const args = process.argv.slice(2);
 const sceneNumbers = args.includes('--scene-numbers');
 const draft = args.includes('--draft');
+const contd = args.includes('--contd');
 const fix = args.includes('--fix');
 const jsonOutput = args.includes('--json');
 const disableIndex = args.indexOf('--disable');
@@ -13,7 +14,7 @@ const disable = disableIndex === -1
   ? []
   : (args[disableIndex + 1] ?? '').split(',').map((name) => name.trim()).filter(Boolean);
 const [cmd, file] = args.filter((arg, index) => !arg.startsWith('--') && (disableIndex === -1 || index !== disableIndex + 1));
-const usage = 'Usage:\n  fountain-he lint [--json] [--fix] [--disable <rule,...>] [<file.fountain>|-]\n  fountain-he html [--draft] [--scene-numbers] [<file.fountain>|-]\n  fountain-he stats [--json] [<file.fountain>|-]\n\n  Read from stdin when the file is omitted or - and stdin is piped.\n  --json                            print lint problems or stats as JSON\n  --fix                             replace long dashes before linting\n  --disable <rule,...>              skip named lint rules\n  --draft                           print a repeating draft header\n  --scene-numbers                   number scene headings on both sides';
+const usage = 'Usage:\n  fountain-he lint [--json] [--fix] [--disable <rule,...>] [<file.fountain>|-]\n  fountain-he html [--draft] [--scene-numbers] [--contd] [<file.fountain>|-]\n  fountain-he stats [--json] [<file.fountain>|-]\n\n  Read from stdin when the file is omitted or - and stdin is piped.\n  --json                            print lint problems or stats as JSON\n  --fix                             replace long dashes before linting\n  --disable <rule,...>              skip named lint rules\n  --draft                           print a repeating draft header\n  --scene-numbers                   number scene headings on both sides\n  --contd                            mark repeated dialogue after action';
 const useStdin = file === '-' || !file;
 
 if (!['lint', 'html', 'stats'].includes(cmd) || (useStdin && process.stdin.isTTY)) {
@@ -43,7 +44,7 @@ if (cmd === 'lint' && fix && useStdin) {
   process.stdout.write(source);
 } else if (cmd === 'html') {
   const fallbackTitle = useStdin ? undefined : basename(file).replace(/\.fountain(\.md)?$/, '');
-  process.stdout.write(toHtml(source, { fallbackTitle, sceneNumbers, draft }));
+  process.stdout.write(toHtml(source, { fallbackTitle, sceneNumbers, draft, contd }));
 } else if (cmd === 'stats') {
   const summary = stats(source);
   if (jsonOutput) {
