@@ -35,8 +35,8 @@ if (useStdin) {
   source = await readFile(file, 'utf8');
 }
 if (cmd === 'html') {
-  const title = useStdin ? 'stdin' : basename(file).replace(/\.fountain(\.md)?$/, '');
-  process.stdout.write(toHtml(source, { title, sceneNumbers, draft }));
+  const fallbackTitle = useStdin ? undefined : basename(file).replace(/\.fountain(\.md)?$/, '');
+  process.stdout.write(toHtml(source, { fallbackTitle, sceneNumbers, draft }));
 } else if (cmd === 'stats') {
   const summary = stats(source);
   if (jsonOutput) {

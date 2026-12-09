@@ -143,6 +143,46 @@ test('html reads stdin when no file is provided', () => {
   });
 
   assert.equal(result.status, 0);
-  assert.match(result.stdout, /<title>stdin<\/title>/);
+  assert.match(result.stdout, /<title>תסריט<\/title>/);
   assert.match(result.stdout, /Action/);
+});
+
+test('html uses the title-page title instead of the file name', () => {
+  const directory = mkdtempSync(join(tmpdir(), 'fountain-he-'));
+  const file = join(directory, 't.fountain');
+  writeFileSync(file, 'Title: הסרט\n\n!Action');
+
+  try {
+    const result = spawnSync(process.execPath, [cli, 'html', file], { encoding: 'utf8' });
+
+    assert.equal(result.status, 0);
+    assert.match(result.stdout, /<title>הסרט<\/title>/);
+  } finally {
+    rmSync(directory, { recursive: true, force: true });
+  }
+});
+
+test('html uses the file name when there is no title-page title', () => {
+  const directory = mkdtempSync(join(tmpdir(), 'fountain-he-'));
+  const file = join(directory, 't.fountain');
+  writeFileSync(file, '!Action');
+
+  try {
+    const result = spawnSync(process.execPath, [cli, 'html', file], { encoding: 'utf8' });
+
+    assert.equal(result.status, 0);
+    assert.match(result.stdout, /<title>t<\/title>/);
+  } finally {
+    rmSync(directory, { recursive: true, force: true });
+  }
+});
+
+test('html from stdin uses the title-page title', () => {
+  const result = spawnSync(process.execPath, [cli, 'html'], {
+    encoding: 'utf8',
+    input: 'Title: הסרט\n\n!Action',
+  });
+
+  assert.equal(result.status, 0);
+  assert.match(result.stdout, /<title>הסרט<\/title>/);
 });
