@@ -68,7 +68,7 @@ Use `lint --fix <file>` to replace em and en dashes outside boneyards and notes,
 import { parse, lint, fixLongDashes, stats, toHtml } from './src/index.js';
 ```
 
-`stats(source)` returns the scene count and each character's dialogue-block count and distinct scene count, sorted most-first by dialogue blocks. Dialogue before the first scene heading does not count as a scene appearance. A dual-dialogue block counts for both speakers.
+`stats(source)` returns the scene count, each character's dialogue-block count and distinct scene count (sorted most-first by dialogue blocks), and estimates printed pages and screen time. Page estimates use 55 lines per page, wrapping action at 60 characters and dialogue at 35; `pages` is rounded to one decimal, and `minutes` to the nearest whole minute with a minimum of one for a non-empty script. Title pages, boneyards, and notes are excluded. Dialogue before the first scene heading does not count as a scene appearance. A dual-dialogue block counts for both speakers.
 
 ### Lint rules
 

@@ -52,13 +52,16 @@ test('stats prints a Hebrew summary and --json prints the stats object', () => {
     assert.match(plain.stdout, /מספר סצנות: 2/);
     assert.match(plain.stdout, /נועה: 2 בלוקי דיאלוג, 2 סצנות/);
     assert.match(plain.stdout, /דני: 1 בלוק דיאלוג, 1 סצנה/);
-    assert.deepEqual(JSON.parse(json.stdout), {
-      sceneCount: 2,
-      characters: [
-        { name: 'נועה', dialogueBlocks: 2, scenes: 2 },
-        { name: 'דני', dialogueBlocks: 1, scenes: 1 },
-      ],
-    });
+    assert.match(plain.stdout, /עמודים \(הערכה\): \d+\.\d/);
+    assert.match(plain.stdout, /זמן מסך משוער: \d+ דקות/);
+    const summary = JSON.parse(json.stdout);
+    assert.equal(summary.sceneCount, 2);
+    assert.deepEqual(summary.characters, [
+      { name: 'נועה', dialogueBlocks: 2, scenes: 2 },
+      { name: 'דני', dialogueBlocks: 1, scenes: 1 },
+    ]);
+    assert.equal(typeof summary.pages, 'number');
+    assert.equal(typeof summary.minutes, 'number');
   } finally {
     rmSync(directory, { recursive: true, force: true });
   }
@@ -71,10 +74,11 @@ test('stats --json reads stdin when no file is provided', () => {
   });
 
   assert.equal(result.status, 0);
-  assert.deepEqual(JSON.parse(result.stdout), {
-    sceneCount: 1,
-    characters: [{ name: 'נועה', dialogueBlocks: 1, scenes: 1 }],
-  });
+  const summary = JSON.parse(result.stdout);
+  assert.equal(summary.sceneCount, 1);
+  assert.deepEqual(summary.characters, [{ name: 'נועה', dialogueBlocks: 1, scenes: 1 }]);
+  assert.equal(typeof summary.pages, 'number');
+  assert.equal(typeof summary.minutes, 'number');
 });
 
 test('lint --disable skips the named rules', () => {

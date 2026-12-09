@@ -34,3 +34,41 @@ test('counts a dual-dialogue character in the scene', () => {
     { name: 'דני', dialogueBlocks: 1, scenes: 1 },
   ]);
 });
+
+test('estimates zero pages and minutes for an empty script', () => {
+  assert.deepEqual(stats(''), {
+    sceneCount: 0,
+    characters: [],
+    pages: 0,
+    minutes: 0,
+  });
+});
+
+test('estimates a 55-line action block as one page', () => {
+  const source = Array.from({ length: 55 }, () => '!פעולה').join('\n');
+
+  assert.equal(stats(source).pages, 1);
+});
+
+test('wraps dialogue at a narrower width than action', () => {
+  const text = 'א'.repeat(600);
+  const action = stats(`!${text}`).pages;
+  const dialogue = stats(`@נועה\n${text}`).pages;
+
+  assert.ok(dialogue > action);
+});
+
+test('does not count the title page, boneyards, or notes', () => {
+  const source = Array.from({ length: 50 }, () => '!פעולה').join('\n');
+  const withNonPrintingContent = [
+    'Title: A Script',
+    'Author: Noa',
+    '',
+    ...Array.from({ length: 50 }, (_, index) => [
+      '!פעולה',
+      ...((index + 1) % 10 === 0 && index < 40 ? ['/* hidden', '', '*/', '[[note', '', ']]'] : []),
+    ]).flat(),
+  ].join('\n');
+
+  assert.equal(stats(withNonPrintingContent).pages, stats(source).pages);
+});
