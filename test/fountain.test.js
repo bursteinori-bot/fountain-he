@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { parse, lint, stats, toHtml } from '../src/index.js';
+import { parse, lint, fixLongDashes, stats, toHtml } from '../src/index.js';
 
 const example = readFileSync(new URL('../examples/scene.fountain', import.meta.url), 'utf8');
 
@@ -173,6 +173,15 @@ test('lint finds the common mistakes', () => {
   assert.ok(rules.includes('empty-dialogue'));
   assert.ok(rules.includes('parenthetical-alone'));
   assert.ok(rules.includes('unclosed-boneyard'));
+});
+
+test('fixLongDashes replaces long dashes outside boneyards and notes', () => {
+  const source = '!פעולה — עכשיו – ממשיכה\n/* —\n– */\n[[ –\n— ]]\n!סוף —';
+  assert.equal(
+    fixLongDashes(source),
+    '!פעולה - עכשיו - ממשיכה\n/* —\n– */\n[[ –\n— ]]\n!סוף -',
+  );
+  assert.deepEqual(lint(source).filter(({ rule }) => rule === 'long-dash').map(({ line }) => line), [1, 6]);
 });
 
 test('lint flags a colon at the end of a character cue', () => {

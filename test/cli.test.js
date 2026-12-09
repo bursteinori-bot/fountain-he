@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -110,11 +110,42 @@ test('lint --disable rejects unknown rule names with the available rules', () =>
   }
 });
 
+test('lint --fix rewrites a file and reports remaining lint problems', () => {
+  const directory = mkdtempSync(join(tmpdir(), 'fountain-he-'));
+  const file = join(directory, 'scene.fountain');
+  const source = '!פעולה — עכשיו\n/* — */\n[[ – ]]\n\n@נועה:\nשלום';
+  writeFileSync(file, source);
+
+  try {
+    const result = spawnSync(process.execPath, [cli, 'lint', '--fix', file], { encoding: 'utf8' });
+
+    assert.equal(readFileSync(file, 'utf8'), '!פעולה - עכשיו\n/* — */\n[[ – ]]\n\n@נועה:\nשלום');
+    assert.equal(result.status, 1);
+    assert.match(result.stdout, /character-colon/);
+    assert.doesNotMatch(result.stdout, /long-dash/);
+  } finally {
+    rmSync(directory, { recursive: true, force: true });
+  }
+});
+
+test('lint --fix from stdin prints only the fixed script', () => {
+  const source = '!פעולה — עכשיו\n/* — */\n[[ – ]]';
+  const result = spawnSync(process.execPath, [cli, 'lint', '--fix'], {
+    encoding: 'utf8',
+    input: source,
+  });
+
+  assert.equal(result.status, 0);
+  assert.equal(result.stdout, '!פעולה - עכשיו\n/* — */\n[[ – ]]');
+  assert.equal(result.stderr, '');
+});
+
 test('usage lists the lint output and disable options', () => {
   const result = spawnSync(process.execPath, [cli], { encoding: 'utf8' });
 
   assert.match(result.stdout, /--json/);
   assert.match(result.stdout, /--disable/);
+  assert.match(result.stdout, /--fix/);
   assert.match(result.stdout, /--draft/);
   assert.match(result.stdout, /stats/);
   assert.match(result.stdout, /stdin is piped/);

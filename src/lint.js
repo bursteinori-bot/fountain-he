@@ -1,5 +1,19 @@
 import { parse } from './parse.js';
 
+/** Replace long dashes outside Fountain boneyards and notes. */
+export function fixLongDashes(source) {
+  return source.replace(/\/\*[\s\S]*?(?:\*\/|$)|\[\[[\s\S]*?(?:\]\]|$)|[\u2014\u2013]/g, (match) => (
+    /^[\u2014\u2013]$/.test(match) ? '-' : match
+  ));
+}
+
+/** Mask boneyards and notes while preserving source line numbers. */
+function maskBoneyardsAndNotes(source) {
+  return source.replace(/\/\*[\s\S]*?(?:\*\/|$)|\[\[[\s\S]*?(?:\]\]|$)/g, (match) => (
+    match.replace(/[^\n]/g, ' ')
+  ));
+}
+
 /** Find repeated forced scene numbers and report each repeat. */
 function duplicateSceneNumber(tokens) {
   const firstLines = new Map();
@@ -83,7 +97,7 @@ const RULES = {
     return [{ line: source.slice(0, open).split('\n').length, message: 'הערת /* נפתחה ולא נסגרה ב-*/.' }];
   },
 
-  'long-dash': (_tokens, source) => source.split('\n')
+  'long-dash': (_tokens, source) => maskBoneyardsAndNotes(source).split('\n')
     .map((l, i) => (/[\u2014\u2013]/.test(l) ? { line: i + 1, message: 'יש מקף ארוך. עדיף מקף רגיל "-".' } : null))
     .filter(Boolean),
 };
