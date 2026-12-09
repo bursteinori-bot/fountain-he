@@ -9,13 +9,15 @@
 - Added the `unknown-time` lint rule for unrecognized scene times (#30).
 - Added print page numbers to HTML exports, excluding the title page (#34).
 - Added distinct scene counts for each character in stats (#36).
+- Added `lint --fix` to replace long dashes outside boneyards and notes (#40).
 - Added stdin input support for the CLI (#38).
 - Added parsing for Hebrew transitions (#42).
 - Added the `character-typo` lint rule (#44).
 
 ### Fixed
 
-- Added `lint --fix` to replace long dashes outside boneyards and notes (#40).
+- Made the title-page `Title` take precedence over the file name in HTML output (#38).
+- Ignore long dashes inside boneyards and notes in the `long-dash` rule (#40).
 
 ### Changed
 
