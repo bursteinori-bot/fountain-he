@@ -37,3 +37,24 @@ test('renders a draft header without a date and leaves non-draft output unchange
   assert.doesNotMatch(plainHtml, /draft-header|טיוטה/);
   assert.doesNotMatch(plainHtml, /margin: 3\.5cm/);
 });
+
+test('renders print page numbers in the top-left page margin', () => {
+  const html = toHtml('!Action');
+
+  assert.match(html, /@top-left\s*\{\s*content:\s*counter\(page\)\s*"\."\s*;/);
+});
+
+test('omits the page number from a title page without hiding the next page number', () => {
+  const html = toHtml('Title: My Script\n\n!Action');
+
+  assert.match(html, /@page:first\s*\{\s*@top-left\s*\{\s*content:\s*none\s*;/);
+  assert.match(html, /content:\s*counter\(page\)\s*"\."\s*;/);
+});
+
+test('keeps page numbers with draft headers and scene numbers', () => {
+  const html = toHtml('.פנים. מטבח - לילה\n\n!Action', { draft: true, sceneNumbers: true });
+
+  assert.match(html, /@top-left\s*\{\s*content:\s*counter\(page\)\s*"\."\s*;/);
+  assert.match(html, /class="scene-number start">1<\/span>/);
+  assert.match(html, /class="draft-header">טיוטה<\/div>/);
+});
