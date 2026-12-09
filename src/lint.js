@@ -53,6 +53,59 @@ function unknownTime(tokens, _source, times = []) {
     .map((token) => ({ line: token.line, message: 'זמן הסצנה אינו מוכר. השתמש בזמן מוכר או הוסף אותו לרשימת הזמנים.' }));
 }
 
+/** Return whether two names differ by exactly one inserted, deleted, or replaced letter. */
+function oneEditApart(first, second) {
+  const a = [...first];
+  const b = [...second];
+  if (Math.abs(a.length - b.length) > 1) return false;
+
+  let i = 0;
+  let j = 0;
+  let edits = 0;
+  while (i < a.length && j < b.length) {
+    if (a[i] === b[j]) {
+      i += 1;
+      j += 1;
+      continue;
+    }
+
+    edits += 1;
+    if (edits > 1) return false;
+    if (a.length > b.length) i += 1;
+    else if (b.length > a.length) j += 1;
+    else {
+      i += 1;
+      j += 1;
+    }
+  }
+
+  if (i < a.length || j < b.length) edits += 1;
+  return edits === 1;
+}
+
+/** Report single-use character names that are one edit away from a frequent name. */
+function characterTypo(tokens) {
+  const characters = new Map();
+  for (const token of tokens) {
+    if (token.type !== 'character') continue;
+    const usage = characters.get(token.text) ?? { count: 0, line: token.line };
+    usage.count += 1;
+    characters.set(token.text, usage);
+  }
+
+  return [...characters].flatMap(([name, usage]) => {
+    if (usage.count !== 1) return [];
+    const match = [...characters].find(([candidate, candidateUsage]) => (
+      candidateUsage.count >= 3 && oneEditApart(name, candidate)
+    ));
+    if (!match) return [];
+    return [{
+      line: usage.line,
+      message: `'${name}' מופיע פעם אחת. אולי התכוונת ל-'${match[0]}'?`,
+    }];
+  });
+}
+
 // Each rule gets the token list and the raw source, and returns problems: { line, rule, message } (message in Hebrew).
 const RULES = {
   'scene-time': (tokens) => tokens
@@ -66,6 +119,8 @@ const RULES = {
     .map((t) => ({ line: t.line, message: 'כותרת סצנה צריכה להתחיל ב"פנים." או ב"חוץ.".' })),
 
   'duplicate-scene-number': duplicateSceneNumber,
+
+  'character-typo': characterTypo,
 
   'empty-scene': (tokens) => tokens
     .filter((t, i) => t.type === 'scene' && tokens.slice(i + 1).find((x) => !['section', 'synopsis', 'pageBreak'].includes(x.type))?.type === 'scene')
