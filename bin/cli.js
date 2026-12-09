@@ -36,7 +36,9 @@ if (cmd === 'html') {
     console.log(`מספר סצנות: ${summary.sceneCount}`);
     console.log('בלוקי דיאלוג לפי דמות:');
     for (const character of summary.characters) {
-      console.log(`${character.name}: ${character.dialogueBlocks}`);
+      const dialogueLabel = character.dialogueBlocks === 1 ? 'בלוק דיאלוג' : 'בלוקי דיאלוג';
+      const sceneLabel = character.scenes === 1 ? 'סצנה' : 'סצנות';
+      console.log(`${character.name}: ${character.dialogueBlocks} ${dialogueLabel}, ${character.scenes} ${sceneLabel}`);
     }
   }
 } else {
