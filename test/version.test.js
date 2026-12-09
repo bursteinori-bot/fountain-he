@@ -7,5 +7,6 @@ test('the top changelog version matches package.json', () => {
   const changelog = readFileSync(new URL('../CHANGELOG.md', import.meta.url), 'utf8');
   const changelogVersion = changelog.match(/^## (\d+\.\d+\.\d+)(?:\s|$)/m)?.[1];
 
+  assert.equal(changelogVersion, '0.3.0');
   assert.equal(changelogVersion, packageJson.version);
 });

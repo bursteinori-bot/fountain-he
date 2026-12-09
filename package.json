@@ -1,6 +1,6 @@
 {
   "name": "fountain-he",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "description": "Fountain screenplay tools for Hebrew: parse, lint, and export to right-to-left HTML ready to print as PDF",
   "type": "module",
   "main": "src/index.js",
