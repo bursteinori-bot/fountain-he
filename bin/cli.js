@@ -56,6 +56,9 @@ if (cmd === 'lint' && fix && useStdin) {
       const sceneLabel = character.scenes === 1 ? 'סצנה' : 'סצנות';
       console.log(`${character.name}: ${character.dialogueBlocks} ${dialogueLabel}, ${character.scenes} ${sceneLabel}`);
     }
+    console.log(`עמודים (הערכה): ${summary.pages.toFixed(1)}`);
+    const minuteLabel = summary.minutes === 1 ? 'דקה' : 'דקות';
+    console.log(`זמן מסך משוער: ${summary.minutes} ${minuteLabel}`);
   }
 } else {
   const problems = lint(source, { disable });

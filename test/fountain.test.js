@@ -38,6 +38,8 @@ test('stats counts scenes and dialogue blocks, including dual dialogue', () => {
       { name: 'נועה', dialogueBlocks: 2, scenes: 2 },
       { name: 'דני', dialogueBlocks: 2, scenes: 2 },
     ],
+    pages: 0.3,
+    minutes: 1,
   });
 });
 
