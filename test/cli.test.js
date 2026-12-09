@@ -166,8 +166,24 @@ test('usage lists the lint output and disable options', () => {
   assert.match(result.stdout, /--disable/);
   assert.match(result.stdout, /--fix/);
   assert.match(result.stdout, /--draft/);
+  assert.match(result.stdout, /--contd/);
   assert.match(result.stdout, /stats/);
   assert.match(result.stdout, /stdin is piped/);
+});
+
+test('html --contd marks a repeated character after intervening action', () => {
+  const directory = mkdtempSync(join(tmpdir(), 'fountain-he-'));
+  const file = join(directory, 'scene.fountain');
+  writeFileSync(file, '.פנים. מטבח - לילה\n\n@נועה\nשלום\n\n!היא נכנסת.\n\n@נועה\nמה נשמע?');
+
+  try {
+    const result = spawnSync(process.execPath, [cli, 'html', '--contd', file], { encoding: 'utf8' });
+
+    assert.equal(result.status, 0);
+    assert.match(result.stdout, /<p class="character">נועה \(המשך\)<\/p>/);
+  } finally {
+    rmSync(directory, { recursive: true, force: true });
+  }
 });
 
 test('html --draft includes the draft header and title-page date', () => {

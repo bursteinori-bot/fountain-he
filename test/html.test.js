@@ -58,3 +58,35 @@ test('keeps page numbers with draft headers and scene numbers', () => {
   assert.match(html, /class="scene-number start">1<\/span>/);
   assert.match(html, /class="draft-header">טיוטה<\/div>/);
 });
+
+test('marks a repeated character after intervening action when contd is enabled', () => {
+  const html = toHtml('.פנים. מטבח - לילה\n\n@נועה\nשלום\n\n!היא נכנסת.\n\n!היא מתיישבת.\n\n@נועה\nמה נשמע?', { contd: true });
+
+  assert.match(html, /<p class="character">נועה \(המשך\)<\/p>/);
+});
+
+test('does not mark a repeated character after another speaker', () => {
+  const html = toHtml('.פנים. מטבח - לילה\n\n@נועה\nשלום\n\n!היא נכנסת.\n\n@דני\nהיי\n\n!הוא יוצא.\n\n@נועה\nמה נשמע?', { contd: true });
+
+  assert.doesNotMatch(html, /<p class="character">נועה \(המשך\)<\/p>/);
+});
+
+test('resets continued dialogue at a scene heading', () => {
+  const html = toHtml('.פנים. מטבח - לילה\n\n@נועה\nשלום\n\n!היא יוצאת.\n\n.חוץ. רחוב - יום\n\n@נועה\nמה נשמע?', { contd: true });
+
+  assert.doesNotMatch(html, /<p class="character">נועה \(המשך\)<\/p>/);
+});
+
+test('does not change repeated character cues when contd is disabled', () => {
+  const html = toHtml('.פנים. מטבח - לילה\n\n@נועה\nשלום\n\n!היא נכנסת.\n\n@נועה\nמה נשמע?');
+
+  assert.doesNotMatch(html, /<p class="character">נועה \(המשך\)<\/p>/);
+});
+
+test('does not mark dual dialogue or duplicate an existing continued label', () => {
+  const dual = toHtml('.פנים. מטבח - לילה\n\n@נועה\nשלום\n\n!היא נכנסת.\n\n@נועה\nמה נשמע?\n\n@דני ^\nהיי', { contd: true });
+  const existing = toHtml('.פנים. מטבח - לילה\n\n@נועה (המשך)\nשלום\n\n!היא נכנסת.\n\n@נועה (המשך)\nמה נשמע?', { contd: true });
+
+  assert.doesNotMatch(dual, /נועה \(המשך\)/);
+  assert.equal(existing.match(/נועה \(המשך\)/g)?.length, 2);
+});
