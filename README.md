@@ -42,6 +42,7 @@ Contact: noa@example.com
 ```bash
 npx github:bursteinori-bot/fountain-he lint examples/scene.fountain     # problems, in Hebrew, with line numbers
 npx github:bursteinori-bot/fountain-he lint --json examples/scene.fountain  # problems as JSON for editors and scripts
+npx github:bursteinori-bot/fountain-he lint --fix examples/scene.fountain  # replace long dashes in place, then report remaining problems
 npx github:bursteinori-bot/fountain-he lint --disable long-dash,scene-time examples/scene.fountain  # skip selected lint rules
 npx github:bursteinori-bot/fountain-he html examples/scene.fountain > scene.html   # open and print to PDF
 npx github:bursteinori-bot/fountain-he html --draft examples/scene.fountain > draft.html  # repeating draft header on printed pages
@@ -60,9 +61,10 @@ cat scene.fountain | fountain-he lint -
 ```
 
 The lint CLI accepts `--disable <rule,...>` to skip named rules. Unknown rule names print the available rules and exit with status 2.
+Use `lint --fix <file>` to replace em and en dashes outside boneyards and notes, then lint the rewritten file. With stdin, `lint --fix` prints only the fixed script.
 
 ```js
-import { parse, lint, stats, toHtml } from './src/index.js';
+import { parse, lint, fixLongDashes, stats, toHtml } from './src/index.js';
 ```
 
 `stats(source)` returns the scene count and each character's dialogue-block count and distinct scene count, sorted most-first by dialogue blocks. Dialogue before the first scene heading does not count as a scene appearance. A dual-dialogue block counts for both speakers.
