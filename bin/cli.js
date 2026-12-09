@@ -12,9 +12,10 @@ const disable = disableIndex === -1
   ? []
   : (args[disableIndex + 1] ?? '').split(',').map((name) => name.trim()).filter(Boolean);
 const [cmd, file] = args.filter((arg, index) => !arg.startsWith('--') && (disableIndex === -1 || index !== disableIndex + 1));
-const usage = 'Usage:\n  fountain-he lint [--json] [--disable <rule,...>] <file.fountain>\n  fountain-he html [--draft] [--scene-numbers] <file.fountain>\n  fountain-he stats [--json] <file.fountain>\n\n  --json                            print lint problems or stats as JSON\n  --disable <rule,...>              skip named lint rules\n  --draft                           print a repeating draft header\n  --scene-numbers                   number scene headings on both sides';
+const usage = 'Usage:\n  fountain-he lint [--json] [--disable <rule,...>] [<file.fountain>|-]\n  fountain-he html [--draft] [--scene-numbers] [<file.fountain>|-]\n  fountain-he stats [--json] [<file.fountain>|-]\n\n  Read from stdin when the file is omitted or - and stdin is piped.\n  --json                            print lint problems or stats as JSON\n  --disable <rule,...>              skip named lint rules\n  --draft                           print a repeating draft header\n  --scene-numbers                   number scene headings on both sides';
+const useStdin = file === '-' || !file;
 
-if (!['lint', 'html', 'stats'].includes(cmd) || !file) {
+if (!['lint', 'html', 'stats'].includes(cmd) || (useStdin && process.stdin.isTTY)) {
   console.log(usage);
   process.exit(cmd ? 1 : 0);
 }
@@ -25,9 +26,17 @@ if (cmd === 'lint' && unknownRules.length) {
   process.exit(2);
 }
 
-const source = await readFile(file, 'utf8');
+let source;
+if (useStdin) {
+  process.stdin.setEncoding('utf8');
+  source = '';
+  for await (const chunk of process.stdin) source += chunk;
+} else {
+  source = await readFile(file, 'utf8');
+}
 if (cmd === 'html') {
-  process.stdout.write(toHtml(source, { title: basename(file).replace(/\.fountain(\.md)?$/, ''), sceneNumbers, draft }));
+  const title = useStdin ? 'stdin' : basename(file).replace(/\.fountain(\.md)?$/, '');
+  process.stdout.write(toHtml(source, { title, sceneNumbers, draft }));
 } else if (cmd === 'stats') {
   const summary = stats(source);
   if (jsonOutput) {
@@ -46,7 +55,8 @@ if (cmd === 'html') {
   if (jsonOutput) {
     console.log(JSON.stringify(problems));
   } else {
-    for (const p of problems) console.log(`${file}:${p.line}  ${p.message}  [${p.rule}]`);
+    const inputName = useStdin ? 'stdin' : file;
+    for (const p of problems) console.log(`${inputName}:${p.line}  ${p.message}  [${p.rule}]`);
     console.log(problems.length ? `\n${problems.length} problem(s)` : 'No problems.');
   }
   process.exit(problems.length ? 1 : 0);
