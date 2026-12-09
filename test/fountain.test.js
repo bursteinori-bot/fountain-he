@@ -202,6 +202,49 @@ test('lint flags a colon at the end of a character cue', () => {
   assert.deepEqual(lint('@נועה\nשלום').filter((problem) => problem.rule === 'character-colon'), []);
 });
 
+test('lint flags character names one edit away from a frequent name', () => {
+  const cases = [
+    { typo: 'נועא', common: 'נועה' },
+    { typo: 'נועהה', common: 'נועה' },
+    { typo: 'נעה', common: 'נועה' },
+  ];
+
+  for (const { typo, common } of cases) {
+    const source = `@${typo}\nשלום\n\n@${common}\nשלום\n\n@${common}\nשלום\n\n@${common}\nשלום`;
+    const problems = lint(source).filter(({ rule }) => rule === 'character-typo');
+    assert.deepEqual(problems.map(({ line, message }) => ({ line, message })), [
+      { line: 1, message: `'${typo}' מופיע פעם אחת. אולי התכוונת ל-'${common}'?` },
+    ]);
+  }
+});
+
+test('character typo ignores frequent names and names two edits away', () => {
+  const source = [
+    '@נועה', 'שלום', '',
+    '@נועה', 'שלום', '',
+    '@נועה', 'שלום', '',
+    '@נועא', 'שלום', '',
+    '@נועא', 'שלום', '',
+    '@נועא', 'שלום', '',
+    '@נעהה', 'שלום',
+  ].join('\n');
+
+  assert.deepEqual(lint(source).filter(({ rule }) => rule === 'character-typo'), []);
+});
+
+test('character typo counts dual dialogue character cues', () => {
+  const source = [
+    '@נועה', 'שלום', '',
+    '@דני', 'היי', '',
+    '@נועה ^', 'מה נשמע?', '',
+    '@נועה', 'בסדר', '',
+    '@נועא ^', 'גם אני כאן.',
+  ].join('\n');
+
+  const problems = lint(source).filter(({ rule }) => rule === 'character-typo');
+  assert.deepEqual(problems.map(({ line }) => line), [13]);
+});
+
 test('html export is right-to-left and escapes text', () => {
   const html = toHtml('!<script>');
   assert.match(html, /dir="rtl"/);

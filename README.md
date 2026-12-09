@@ -76,6 +76,7 @@ import { parse, lint, fixLongDashes, stats, toHtml } from './src/index.js';
 - `unknown-time` - a scene heading with an unrecognized time after its last " - "
 - `scene-place` - a scene heading that doesn't start with פנים / חוץ
 - `duplicate-scene-number` - a forced scene number used more than once
+- `character-typo` - a character name used once that is one letter away from a name used at least three times
 - `empty-scene` - a scene heading followed directly by another scene heading (sections, synopses and page breaks do not count as content)
 - `empty-dialogue` - a character cue with no dialogue after it
 - `character-colon` - a character cue ending in a colon
