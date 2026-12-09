@@ -50,6 +50,15 @@ npx github:bursteinori-bot/fountain-he stats examples/scene.fountain            
 npx github:bursteinori-bot/fountain-he stats --json examples/scene.fountain       # stats as JSON
 ```
 
+For scripts and pipes, `lint`, `html` and `stats` also read from stdin when the file is omitted or `-`:
+
+```bash
+pbpaste | fountain-he lint
+cat scene.fountain | fountain-he stats --json
+cat scene.fountain | fountain-he html > scene.html
+cat scene.fountain | fountain-he lint -
+```
+
 The lint CLI accepts `--disable <rule,...>` to skip named rules. Unknown rule names print the available rules and exit with status 2.
 
 ```js

@@ -93,16 +93,17 @@ function dialogueBlockEnd(tokens, start) {
 
 /**
  * Render Fountain source as a standalone right-to-left HTML page. Print it to get a PDF.
- * Options: `title` for the page title, `sceneNumbers: true` to number scene headings on both sides,
- * `draft: true` to print a repeating draft header. A forced number like `#12A#` always wins.
+ * Options: `title` to override the page title, `fallbackTitle` if no title-page title exists,
+ * `sceneNumbers: true` to number scene headings on both sides, and `draft: true` for a repeating draft header.
+ * A forced number like `#12A#` always wins.
  */
-export function toHtml(source, { title, sceneNumbers = false, draft = false } = {}) {
+export function toHtml(source, { title, fallbackTitle, sceneNumbers = false, draft = false } = {}) {
   const tokens = parse(source);
   const titlePage = tokens.find((token) => token.type === 'titlePage');
   const titlePageTitle = titlePage?.fields.title;
   const draftDate = titlePage?.fields.draftDate;
   const documentTitle = title === undefined
-    ? titlePageTitle?.replace(/\s+/g, ' ').trim() || 'תסריט'
+    ? titlePageTitle?.replace(/\s+/g, ' ').trim() || fallbackTitle || 'תסריט'
     : title;
   const out = [];
   let count = 0;

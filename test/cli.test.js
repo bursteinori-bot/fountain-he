@@ -27,6 +27,18 @@ test('lint --json prints problems as JSON and preserves the exit code', () => {
   }
 });
 
+test('lint reads stdin when the file argument is -', () => {
+  const result = spawnSync(process.execPath, [cli, 'lint', '--json', '-'], {
+    encoding: 'utf8',
+    input: '!פעולה — עכשיו',
+  });
+
+  assert.equal(result.status, 1, result.stderr || result.stdout);
+  assert.deepEqual(JSON.parse(result.stdout), [
+    { line: 1, rule: 'long-dash', message: 'יש מקף ארוך. עדיף מקף רגיל "-".' },
+  ]);
+});
+
 test('stats prints a Hebrew summary and --json prints the stats object', () => {
   const directory = mkdtempSync(join(tmpdir(), 'fountain-he-'));
   const file = join(directory, 'scene.fountain');
@@ -52,6 +64,19 @@ test('stats prints a Hebrew summary and --json prints the stats object', () => {
   }
 });
 
+test('stats --json reads stdin when no file is provided', () => {
+  const result = spawnSync(process.execPath, [cli, 'stats', '--json'], {
+    encoding: 'utf8',
+    input: '.פנים. מטבח - לילה\n\n@נועה\nהיי',
+  });
+
+  assert.equal(result.status, 0);
+  assert.deepEqual(JSON.parse(result.stdout), {
+    sceneCount: 1,
+    characters: [{ name: 'נועה', dialogueBlocks: 1, scenes: 1 }],
+  });
+});
+
 test('lint --disable skips the named rules', () => {
   const directory = mkdtempSync(join(tmpdir(), 'fountain-he-'));
   const file = join(directory, 'scene.fountain');
@@ -60,7 +85,7 @@ test('lint --disable skips the named rules', () => {
   try {
     const result = spawnSync(process.execPath, [cli, 'lint', '--disable', 'long-dash,scene-time', file], { encoding: 'utf8' });
 
-    assert.equal(result.status, 0);
+    assert.equal(result.status, 0, result.stderr || result.stdout);
     assert.match(result.stdout, /No problems\./);
   } finally {
     rmSync(directory, { recursive: true, force: true });
@@ -92,6 +117,7 @@ test('usage lists the lint output and disable options', () => {
   assert.match(result.stdout, /--disable/);
   assert.match(result.stdout, /--draft/);
   assert.match(result.stdout, /stats/);
+  assert.match(result.stdout, /stdin is piped/);
 });
 
 test('html --draft includes the draft header and title-page date', () => {
@@ -108,4 +134,55 @@ test('html --draft includes the draft header and title-page date', () => {
   } finally {
     rmSync(directory, { recursive: true, force: true });
   }
+});
+
+test('html reads stdin when no file is provided', () => {
+  const result = spawnSync(process.execPath, [cli, 'html'], {
+    encoding: 'utf8',
+    input: '!Action',
+  });
+
+  assert.equal(result.status, 0);
+  assert.match(result.stdout, /<title>תסריט<\/title>/);
+  assert.match(result.stdout, /Action/);
+});
+
+test('html uses the title-page title instead of the file name', () => {
+  const directory = mkdtempSync(join(tmpdir(), 'fountain-he-'));
+  const file = join(directory, 't.fountain');
+  writeFileSync(file, 'Title: הסרט\n\n!Action');
+
+  try {
+    const result = spawnSync(process.execPath, [cli, 'html', file], { encoding: 'utf8' });
+
+    assert.equal(result.status, 0);
+    assert.match(result.stdout, /<title>הסרט<\/title>/);
+  } finally {
+    rmSync(directory, { recursive: true, force: true });
+  }
+});
+
+test('html uses the file name when there is no title-page title', () => {
+  const directory = mkdtempSync(join(tmpdir(), 'fountain-he-'));
+  const file = join(directory, 't.fountain');
+  writeFileSync(file, '!Action');
+
+  try {
+    const result = spawnSync(process.execPath, [cli, 'html', file], { encoding: 'utf8' });
+
+    assert.equal(result.status, 0);
+    assert.match(result.stdout, /<title>t<\/title>/);
+  } finally {
+    rmSync(directory, { recursive: true, force: true });
+  }
+});
+
+test('html from stdin uses the title-page title', () => {
+  const result = spawnSync(process.execPath, [cli, 'html'], {
+    encoding: 'utf8',
+    input: 'Title: הסרט\n\n!Action',
+  });
+
+  assert.equal(result.status, 0);
+  assert.match(result.stdout, /<title>הסרט<\/title>/);
 });
