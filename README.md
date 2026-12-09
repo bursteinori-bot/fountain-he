@@ -56,7 +56,7 @@ The lint CLI accepts `--disable <rule,...>` to skip named rules. Unknown rule na
 import { parse, lint, stats, toHtml } from './src/index.js';
 ```
 
-`stats(source)` returns the scene count and each character's dialogue-block count, sorted most-first. A dual-dialogue block counts for both speakers.
+`stats(source)` returns the scene count and each character's dialogue-block count and distinct scene count, sorted most-first by dialogue blocks. Dialogue before the first scene heading does not count as a scene appearance. A dual-dialogue block counts for both speakers.
 
 ### Lint rules
 

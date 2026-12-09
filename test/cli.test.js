@@ -38,13 +38,13 @@ test('stats prints a Hebrew summary and --json prints the stats object', () => {
 
     assert.equal(plain.status, 0);
     assert.match(plain.stdout, /מספר סצנות: 2/);
-    assert.match(plain.stdout, /נועה: 2/);
-    assert.match(plain.stdout, /דני: 1/);
+    assert.match(plain.stdout, /נועה: 2 בלוקי דיאלוג, 2 סצנות/);
+    assert.match(plain.stdout, /דני: 1 בלוק דיאלוג, 1 סצנה/);
     assert.deepEqual(JSON.parse(json.stdout), {
       sceneCount: 2,
       characters: [
-        { name: 'נועה', dialogueBlocks: 2 },
-        { name: 'דני', dialogueBlocks: 1 },
+        { name: 'נועה', dialogueBlocks: 2, scenes: 2 },
+        { name: 'דני', dialogueBlocks: 1, scenes: 1 },
       ],
     });
   } finally {

@@ -35,8 +35,8 @@ test('stats counts scenes and dialogue blocks, including dual dialogue', () => {
   assert.deepEqual(stats(source), {
     sceneCount: 2,
     characters: [
-      { name: 'נועה', dialogueBlocks: 2 },
-      { name: 'דני', dialogueBlocks: 2 },
+      { name: 'נועה', dialogueBlocks: 2, scenes: 2 },
+      { name: 'דני', dialogueBlocks: 2, scenes: 2 },
     ],
   });
 });
